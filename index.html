@@ -327,6 +327,11 @@
               <span class="px-1 py-0.2 bg-indigo-600 text-white rounded text-[9px] font-extrabold">RW</span> Titik / Zona Per RW (2.133 RW)
             </span>
           </label>
+          <div class="col-span-2 bg-indigo-50/40 border border-indigo-100 rounded px-2 py-1 flex items-center justify-between gap-2">
+            <span class="text-[10.5px] font-semibold text-indigo-950 whitespace-nowrap">Jarak Sebar RW:</span>
+            <input type="range" id="rwSpreadSlider" min="40" max="115" value="88" class="w-full accent-indigo-600 cursor-pointer h-1.5">
+            <span id="rwSpreadValueLabel" class="text-[10px] font-extrabold text-indigo-700 w-8 text-right">88%</span>
+          </div>
           <label class="flex items-center gap-2 cursor-pointer p-1 rounded hover:bg-slate-50 col-span-2">
             <input type="checkbox" id="toggleZone" checked class="rounded text-emerald-600 focus:ring-emerald-500 w-3.5 h-3.5">
             <span class="flex items-center gap-1.5 font-medium text-slate-700 text-[11px]">
@@ -497,8 +502,9 @@
             <input type="text" id="appsScriptUrlInput" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs font-mono bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
           <div>
-            <label class="block text-[11px] font-bold text-slate-700 mb-1">URL API JSON Galura Data Jabar (Opsional - jika ada URL API baru):</label>
-            <input type="text" id="jabarApiCustomInput" placeholder="Tempel URL API JSON dataset Jabar jika tersedia..." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs font-mono bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">URL Endpoint API JSON (Opsional — harus diawali https://):</label>
+            <input type="text" id="jabarApiCustomInput" placeholder="Kosongkan untuk gunakan panduan impor CSV Galura Data Jabar" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs font-mono bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <p class="text-[10px] text-slate-500 mt-1">Catatan: Halaman dataset Galura Data Jabar berbentuk HTML. Unduh CSV dari halaman dataset lalu unggah via <strong>Koreksi / CSV</strong>.</p>
           </div>
           <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-[11px] text-slate-600 space-y-1">
             <div class="font-bold text-slate-800">Status Deployment Permanen:</div>
@@ -506,7 +512,7 @@
           </div>
           <div class="flex items-center justify-between gap-2 pt-1">
             <button id="syncJabarNowBtn" type="button" class="px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition">
-              Tarik API Galura Data Jabar
+              Impor / Tarik Galura Jabar
             </button>
             <button id="saveSheetUrlBtn" type="button" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition">
               Simpan & Muat Data Sheet
@@ -584,18 +590,18 @@
         tol: "Akses dekat Tol Cimanggis–Cibitung (GT Narogong / GT Jatikarya) & Tol Jagorawi via Cibubur.",
         sungai: "Sungai Cileungsi, Kali Cipamingkis & saluran irigasi situ Tunggilis.",
         kelurahan: [
-          { name: "Limusnunggal", rw: 36, lat: -6.3785, lng: 106.9612 },
-          { name: "Cileungsi Kidul", rw: 33, lat: -6.4042, lng: 106.9635 },
-          { name: "Cipenjo", rw: 31, lat: -6.4068, lng: 106.9795 },
-          { name: "Cileungsi", rw: 29, lat: -6.3955, lng: 106.9668 },
-          { name: "Pasir Angin", rw: 28, lat: -6.3862, lng: 106.9765 },
-          { name: "Mekarsari", rw: 26, lat: -6.4165, lng: 106.9882 },
-          { name: "Dayeuh", rw: 25, lat: -6.4255, lng: 106.9610 },
-          { name: "Gandoang", rw: 24, lat: -6.4132, lng: 107.0025 },
-          { name: "Setu Sari", rw: 22, lat: -6.4285, lng: 107.0110 },
-          { name: "Jatisari", rw: 20, lat: -6.4382, lng: 106.9845 },
-          { name: "Mampir", rw: 18, lat: -6.4320, lng: 106.9960 },
-          { name: "Cipeucang", rw: 17, lat: -6.4190, lng: 107.0180 }
+          { name: "Limusnunggal", rw: 28, lat: -6.3785, lng: 106.9612 },
+          { name: "Cileungsi Kidul", rw: 24, lat: -6.4042, lng: 106.9635 },
+          { name: "Cipenjo", rw: 21, lat: -6.4068, lng: 106.9795 },
+          { name: "Mekarsari", rw: 20, lat: -6.4165, lng: 106.9882 },
+          { name: "Pasir Angin", rw: 19, lat: -6.3862, lng: 106.9765 },
+          { name: "Cileungsi", rw: 18, lat: -6.3955, lng: 106.9668 },
+          { name: "Dayeuh", rw: 16, lat: -6.4255, lng: 106.9610 },
+          { name: "Gandoang", rw: 14, lat: -6.4132, lng: 107.0025 },
+          { name: "Setu Sari", rw: 13, lat: -6.4285, lng: 107.0110 },
+          { name: "Jatisari", rw: 12, lat: -6.4382, lng: 106.9845 },
+          { name: "Mampir", rw: 11, lat: -6.4320, lng: 106.9960 },
+          { name: "Cipeucang", rw: 10, lat: -6.4190, lng: 107.0180 }
         ]
       },
       {
@@ -622,12 +628,12 @@
         tol: "Dilintasi Tol JORR Seksi E1 (GT Jatiasih & GT Jatikramat) menuju Cikunir & Pasar Rebo.",
         sungai: "Kali Bekasi (pertemuan Cikeas–Cileungsi) & Kali Sunter Hulu.",
         kelurahan: [
-          { name: "Jatiasih", rw: 32, lat: -6.2985, lng: 106.9605 },
-          { name: "Jatimekar", rw: 30, lat: -6.2905, lng: 106.9475 },
-          { name: "Jatikramat", rw: 29, lat: -6.2785, lng: 106.9505 },
-          { name: "Jatirasa", rw: 28, lat: -6.3065, lng: 106.9685 },
-          { name: "Jatisari", rw: 25, lat: -6.3315, lng: 106.9515 },
-          { name: "Jatiluhur", rw: 23, lat: -6.3165, lng: 106.9535 }
+          { name: "Jatimekar", rw: 20, lat: -6.2905, lng: 106.9475 },
+          { name: "Jatirasa", rw: 17, lat: -6.3065, lng: 106.9685 },
+          { name: "Jatiasih", rw: 16, lat: -6.2985, lng: 106.9605 },
+          { name: "Jatikramat", rw: 16, lat: -6.2785, lng: 106.9505 },
+          { name: "Jatisari", rw: 14, lat: -6.3315, lng: 106.9515 },
+          { name: "Jatiluhur", rw: 12, lat: -6.3165, lng: 106.9535 }
         ]
       },
       {
@@ -636,15 +642,15 @@
         tol: "Akses via Tol Jagorawi (GT Gunung Putri / Citeureup) dan koridor Jalan Raya Narogong.",
         sungai: "Kali Cileungsi Hulu & anak Sungai Cipamingkis.",
         kelurahan: [
-          { name: "Klapanunggal", rw: 25, lat: -6.4585, lng: 106.9555 },
-          { name: "Bojong", rw: 23, lat: -6.4645, lng: 106.9785 },
-          { name: "Nambo", rw: 21, lat: -6.4695, lng: 106.9385 },
-          { name: "Kembang Kuning", rw: 20, lat: -6.4510, lng: 106.9665 },
-          { name: "Cikahuripan", rw: 19, lat: -6.4795, lng: 106.9685 },
-          { name: "Lulut", rw: 17, lat: -6.4785, lng: 106.9465 },
-          { name: "Bantarjati", rw: 15, lat: -6.4925, lng: 106.9540 },
-          { name: "Ligarmukti", rw: 13, lat: -6.5045, lng: 106.9765 },
-          { name: "Leuwikaret", rw: 12, lat: -6.4985, lng: 106.9355 }
+          { name: "Klapanunggal", rw: 16, lat: -6.4585, lng: 106.9555 },
+          { name: "Bojong", rw: 15, lat: -6.4645, lng: 106.9785 },
+          { name: "Cikahuripan", rw: 15, lat: -6.4795, lng: 106.9685 },
+          { name: "Nambo", rw: 14, lat: -6.4695, lng: 106.9385 },
+          { name: "Kembang Kuning", rw: 13, lat: -6.4510, lng: 106.9665 },
+          { name: "Lulut", rw: 12, lat: -6.4785, lng: 106.9465 },
+          { name: "Bantarjati", rw: 11, lat: -6.4925, lng: 106.9540 },
+          { name: "Ligarmukti", rw: 9, lat: -6.5045, lng: 106.9765 },
+          { name: "Leuwikaret", rw: 8, lat: -6.4985, lng: 106.9355 }
         ]
       },
       {
@@ -653,13 +659,13 @@
         tol: "Simpul strategis Tol Jagorawi (Cawang/Cililitan), Tol Dalam Kota & Tol Becakayu.",
         sungai: "Kali Ciliwung (batas barat Balekambang–Cawang) & Kali Cipinang.",
         kelurahan: [
-          { name: "Batu Ampar", rw: 24, lat: -6.2785, lng: 106.8585 },
-          { name: "Cililitan", rw: 22, lat: -6.2635, lng: 106.8665 },
-          { name: "Kramat Jati", rw: 21, lat: -6.2725, lng: 106.8725 },
-          { name: "Cawang", rw: 20, lat: -6.2515, lng: 106.8645 },
-          { name: "Dukuh", rw: 19, lat: -6.2885, lng: 106.8765 },
-          { name: "Kampung Tengah", rw: 18, lat: -6.2855, lng: 106.8665 },
-          { name: "Balekambang", rw: 16, lat: -6.2865, lng: 106.8535 }
+          { name: "Cililitan", rw: 16, lat: -6.2635, lng: 106.8665 },
+          { name: "Cawang", rw: 12, lat: -6.2515, lng: 106.8645 },
+          { name: "Kramat Jati", rw: 10, lat: -6.2725, lng: 106.8725 },
+          { name: "Kampung Tengah", rw: 10, lat: -6.2855, lng: 106.8665 },
+          { name: "Batu Ampar", rw: 6, lat: -6.2785, lng: 106.8585 },
+          { name: "Dukuh", rw: 6, lat: -6.2885, lng: 106.8765 },
+          { name: "Balekambang", rw: 5, lat: -6.2865, lng: 106.8535 }
         ]
       },
       {
@@ -668,14 +674,14 @@
         tol: "Dilintasi Tol Jagorawi (GT TMII / Bambu Apus) & Tol JORR Seksi E1 (GT Bambu Apus / Setu).",
         sungai: "Kali Sunter & saluran penghubung Waduk Setu / Pondok Ranggon.",
         kelurahan: [
-          { name: "Lubang Buaya", rw: 18, lat: -6.2945, lng: 106.9025 },
-          { name: "Bambu Apus", rw: 15, lat: -6.3145, lng: 106.8965 },
-          { name: "Ceger", rw: 14, lat: -6.3085, lng: 106.8865 },
-          { name: "Cipayung", rw: 13, lat: -6.3275, lng: 106.9015 },
-          { name: "Cilangkap", rw: 13, lat: -6.3375, lng: 106.9085 },
-          { name: "Pondok Ranggon", rw: 12, lat: -6.3515, lng: 106.9125 },
-          { name: "Munjul", rw: 11, lat: -6.3455, lng: 106.8965 },
-          { name: "Setu", rw: 10, lat: -6.3155, lng: 106.9145 }
+          { name: "Lubang Buaya", rw: 12, lat: -6.2945, lng: 106.9025 },
+          { name: "Bambu Apus", rw: 10, lat: -6.3145, lng: 106.8965 },
+          { name: "Cipayung", rw: 8, lat: -6.3275, lng: 106.9015 },
+          { name: "Munjul", rw: 8, lat: -6.3455, lng: 106.8965 },
+          { name: "Cilangkap", rw: 6, lat: -6.3375, lng: 106.9085 },
+          { name: "Pondok Ranggon", rw: 6, lat: -6.3515, lng: 106.9125 },
+          { name: "Setu", rw: 6, lat: -6.3155, lng: 106.9145 },
+          { name: "Ceger", rw: 5, lat: -6.3085, lng: 106.8865 }
         ]
       },
       {
@@ -685,9 +691,9 @@
         sungai: "Kali Jambe & saluran irigasi Tarum Barat.",
         kelurahan: [
           { name: "Mustikajaya", rw: 32, lat: -6.3015, lng: 107.0285 },
-          { name: "Padurenan", rw: 24, lat: -6.3145, lng: 107.0205 },
           { name: "Cimuning", rw: 23, lat: -6.3135, lng: 107.0375 },
-          { name: "Mustikasari", rw: 18, lat: -6.2855, lng: 107.0185 }
+          { name: "Padurenan", rw: 22, lat: -6.3145, lng: 107.0205 },
+          { name: "Mustikasari", rw: 14, lat: -6.2855, lng: 107.0185 }
         ]
       },
       {
@@ -696,10 +702,10 @@
         tol: "Dekat Tol Jakarta–Cikampek (GT Bekasi Barat & GT Bekasi Timur).",
         sungai: "Kali Bekasi (batas barat) & Kali Rawalumbu / Saluran Tarum Barat.",
         kelurahan: [
-          { name: "Pengasinan", rw: 28, lat: -6.2695, lng: 107.0085 },
-          { name: "Bojong Rawalumbu", rw: 26, lat: -6.2805, lng: 106.9945 },
-          { name: "Sepanjang Jaya", rw: 22, lat: -6.2605, lng: 106.9915 },
-          { name: "Bojong Menteng", rw: 20, lat: -6.2965, lng: 106.9885 }
+          { name: "Bojong Rawalumbu", rw: 39, lat: -6.2805, lng: 106.9945 },
+          { name: "Pengasinan", rw: 31, lat: -6.2695, lng: 107.0085 },
+          { name: "Bojong Menteng", rw: 13, lat: -6.2965, lng: 106.9885 },
+          { name: "Sepanjang Jaya", rw: 13, lat: -6.2605, lng: 106.9915 }
         ]
       },
       {
@@ -727,11 +733,11 @@
         tol: "Dilintasi Tol Jakarta–Cikampek (GT Pondok Gede Barat & Timur) serta Tol Becakayu.",
         sungai: "Kali Sunter & Saluran Kalimalang (Tarum Barat).",
         kelurahan: [
-          { name: "Jatiwaringin", rw: 22, lat: -6.2595, lng: 106.9135 },
-          { name: "Jatibening", rw: 20, lat: -6.2610, lng: 106.9385 },
-          { name: "Jaticempaka", rw: 18, lat: -6.2635, lng: 106.9245 },
           { name: "Jatimakmur", rw: 17, lat: -6.2805, lng: 106.9285 },
-          { name: "Jatibening Baru", rw: 16, lat: -6.2675, lng: 106.9395 }
+          { name: "Jatibening Baru", rw: 15, lat: -6.2675, lng: 106.9395 },
+          { name: "Jatiwaringin", rw: 15, lat: -6.2595, lng: 106.9135 },
+          { name: "Jatibening", rw: 13, lat: -6.2610, lng: 106.9385 },
+          { name: "Jaticempaka", rw: 13, lat: -6.2635, lng: 106.9245 }
         ]
       },
       {
@@ -783,11 +789,11 @@
         tol: "Dilintasi Tol Cimanggis–Cibitung (GT Jatikarya / Cibubur) di koridor Jalan Transyogi.",
         sungai: "Kali Cikeas (batas selatan/timur) & anak Kali Sunter.",
         kelurahan: [
-          { name: "Jatisampurna", rw: 20, lat: -6.3685, lng: 106.9255 },
-          { name: "Jatikarya", rw: 18, lat: -6.3775, lng: 106.9165 },
-          { name: "Jatiraden", rw: 17, lat: -6.3535, lng: 106.9315 },
-          { name: "Jatirangga", rw: 16, lat: -6.3635, lng: 106.9425 },
-          { name: "Jatiranggon", rw: 15, lat: -6.3445, lng: 106.9215 }
+          { name: "Jatiraden", rw: 12, lat: -6.3535, lng: 106.9315 },
+          { name: "Jatisampurna", rw: 12, lat: -6.3685, lng: 106.9255 },
+          { name: "Jatiranggon", rw: 11, lat: -6.3445, lng: 106.9215 },
+          { name: "Jatikarya", rw: 10, lat: -6.3775, lng: 106.9165 },
+          { name: "Jatirangga", rw: 10, lat: -6.3635, lng: 106.9425 }
         ]
       },
       {
@@ -808,11 +814,11 @@
         tol: "Dilintasi Tol Jagorawi, Tol Jakarta–Cikampek (GT Halim) & Tol Becakayu (Kalimalang).",
         sungai: "Kali Cipinang & Saluran Tarum Barat (Kalimalang).",
         kelurahan: [
-          { name: "Cipinang Melayu", rw: 14, lat: -6.2485, lng: 106.9025 },
-          { name: "Pinang Ranti", rw: 12, lat: -6.2895, lng: 106.8885 },
-          { name: "Makasar", rw: 11, lat: -6.2745, lng: 106.8825 },
-          { name: "Halim Perdanakusuma", rw: 9, lat: -6.2665, lng: 106.8965 },
-          { name: "Kebon Pala", rw: 8, lat: -6.2565, lng: 106.8785 }
+          { name: "Halim Perdanakusuma", rw: 16, lat: -6.2665, lng: 106.8965 },
+          { name: "Cipinang Melayu", rw: 13, lat: -6.2485, lng: 106.9025 },
+          { name: "Kebon Pala", rw: 13, lat: -6.2565, lng: 106.8785 },
+          { name: "Makasar", rw: 7, lat: -6.2745, lng: 106.8825 },
+          { name: "Pinang Ranti", rw: 5, lat: -6.2895, lng: 106.8885 }
         ]
       },
       {
@@ -821,9 +827,9 @@
         tol: "Dilintasi Tol Jagorawi (GT Cibubur / Pasar Rebo) & Tol JORR (GT Kampung Rambutan).",
         sungai: "Kali Cipinang & Kali Sunter Hulu.",
         kelurahan: [
-          { name: "Cibubur", rw: 11, lat: -6.3555, lng: 106.8815 },
-          { name: "Ciracas", rw: 9, lat: -6.3335, lng: 106.8755 },
-          { name: "Kelapa Dua Wetan", rw: 8, lat: -6.3435, lng: 106.8885 },
+          { name: "Cibubur", rw: 14, lat: -6.3555, lng: 106.8815 },
+          { name: "Kelapa Dua Wetan", rw: 12, lat: -6.3435, lng: 106.8885 },
+          { name: "Ciracas", rw: 10, lat: -6.3335, lng: 106.8755 },
           { name: "Rambutan", rw: 6, lat: -6.3115, lng: 106.8775 },
           { name: "Susukan", rw: 6, lat: -6.3185, lng: 106.8675 }
         ]
@@ -846,32 +852,61 @@
         tol: "Dilintasi Tol Becakayu (Koridor Kalimalang) & akses langsung Tol JORR (GT Bintara).",
         sungai: "Kanal Banjir Timur (KBT), Kali Sunter & Saluran Kalimalang.",
         kelurahan: [
-          { name: "Duren Sawit", rw: 5, lat: -6.2345, lng: 106.9165 },
-          { name: "Pondok Kelapa", rw: 4, lat: -6.2425, lng: 106.9365 },
-          { name: "Pondok Bambu", rw: 4, lat: -6.2365, lng: 106.9015 },
-          { name: "Klender", rw: 3, lat: -6.2215, lng: 106.9035 },
-          { name: "Malaka Sari", rw: 3, lat: -6.2235, lng: 106.9245 },
-          { name: "Malaka Jaya", rw: 3, lat: -6.2255, lng: 106.9335 },
-          { name: "Pondok Kopi", rw: 2, lat: -6.2245, lng: 106.9435 }
+          { name: "Duren Sawit", rw: 18, lat: -6.2345, lng: 106.9165 },
+          { name: "Klender", rw: 18, lat: -6.2215, lng: 106.9035 },
+          { name: "Pondok Kelapa", rw: 14, lat: -6.2425, lng: 106.9365 },
+          { name: "Pondok Bambu", rw: 13, lat: -6.2365, lng: 106.9015 },
+          { name: "Malaka Jaya", rw: 12, lat: -6.2255, lng: 106.9335 },
+          { name: "Pondok Kopi", rw: 11, lat: -6.2245, lng: 106.9435 },
+          { name: "Malaka Sari", rw: 10, lat: -6.2235, lng: 106.9245 }
         ]
       }
     ];
 
+    let rwSpreadFactor = 0.88;
+
     function rebuildKelurahanRwList(kec, kel, kelIdx) {
       const goldenAngle = Math.PI * (3 - Math.sqrt(5));
-      const scale = kec.spreadScale || 0.55;
+      const METERS_PER_DEG_LAT = 111132;
+      const metersPerDegLng = 111132 * Math.cos((kec.lat * Math.PI) / 180);
+
+      const kecRadiusMeters = Number(kec.radius) || 2200;
+      const kelCount = Math.max(1, kec.kelurahan.length);
+      const maxKelSpreadMeters = (kecRadiusMeters / Math.sqrt(kelCount)) * 0.82 * (rwSpreadFactor / 0.88);
+      const maxAllowedFromKecMeters = kecRadiusMeters * rwSpreadFactor;
+
       const rwNumbers = Array.isArray(kel.rwNumbers) && kel.rwNumbers.length > 0
         ? kel.rwNumbers
         : Array.from({ length: Math.max(0, Number(kel.rw) || 0) }, (_, idx) => idx + 1);
 
       kel.rw = rwNumbers.length;
+      const totalInKel = Math.max(1, rwNumbers.length);
+      const countScale = Math.min(1, Math.max(0.42, Math.sqrt(totalInKel / 10)));
+
       kel.rwList = rwNumbers.map((rwNum, seqIdx) => {
         const padded = String(rwNum).padStart(2, "0");
         const rwCode = `RW ${padded}`;
-        const r = (0.00075 + 0.00072 * Math.sqrt(seqIdx + 1)) * scale;
-        const theta = (seqIdx + 1) * goldenAngle + (kelIdx * 0.7);
-        const rwLat = +(kel.lat + r * Math.cos(theta)).toFixed(5);
-        const rwLng = +(kel.lng + r * Math.sin(theta) * 1.05).toFixed(5);
+
+        const radialRatio = Math.sqrt((seqIdx + 0.6) / totalInKel);
+        const distFromKelMeters = Math.max(65, radialRatio * maxKelSpreadMeters * countScale);
+        const theta = (seqIdx + 1) * goldenAngle + (kelIdx * 1.15);
+
+        let rwLat = kel.lat + (distFromKelMeters * Math.cos(theta)) / METERS_PER_DEG_LAT;
+        let rwLng = kel.lng + (distFromKelMeters * Math.sin(theta)) / metersPerDegLng;
+
+        // Pastikan seluruh titik RW tetap berada di dalam lingkaran heatmap kecamatan
+        const dyMeters = (rwLat - kec.lat) * METERS_PER_DEG_LAT;
+        const dxMeters = (rwLng - kec.lng) * metersPerDegLng;
+        const distFromKecMeters = Math.hypot(dxMeters, dyMeters);
+
+        if (distFromKecMeters > maxAllowedFromKecMeters && distFromKecMeters > 0) {
+          const clampRatio = maxAllowedFromKecMeters / distFromKecMeters;
+          rwLat = kec.lat + (dyMeters * clampRatio) / METERS_PER_DEG_LAT;
+          rwLng = kec.lng + (dxMeters * clampRatio) / metersPerDegLng;
+        }
+
+        rwLat = +rwLat.toFixed(5);
+        rwLng = +rwLng.toFixed(5);
 
         return {
           number: rwNum,
@@ -955,7 +990,11 @@
         const sep = scriptUrl.includes("?") ? "&" : "?";
         const targetUrl = action === "read" ? scriptUrl : `${scriptUrl}${sep}action=${encodeURIComponent(action)}`;
         const res = await fetch(targetUrl);
-        const data = await res.json();
+        const rawText = await res.text();
+        if (rawText.trim().startsWith("<")) {
+          throw new Error("Respon Apps Script berupa HTML (periksa izin deployment 'Anyone').");
+        }
+        const data = JSON.parse(rawText);
 
         if (data && data.status === "success" && Array.isArray(data.kecamatan) && data.kecamatan.length > 0) {
           lastSheetError = "";
@@ -1062,13 +1101,27 @@
       const trimmed = (customEndpoint || "").trim();
 
       if (trimmed) {
-        statusEl.innerHTML = "Menarik data dari URL API Galura Data Jabar...";
+        if (!/^https?:\/\//i.test(trimmed)) {
+          statusEl.innerHTML = `
+            <div class="p-2.5 mt-1 rounded-xl bg-rose-50 border border-rose-300 text-rose-900 font-normal space-y-1">
+              <div class="font-bold">URL tidak valid: wajib diawali https://</div>
+              <p class="text-[10.5px]">Input <code class="font-mono">${trimmed}</code> adalah path relatif/slug halaman web. Jika Anda memiliki file CSV dari Galura Data Jabar, silakan unggah melalui menu <strong>Koreksi / CSV &rarr; Pilih File</strong>.</p>
+            </div>
+          `;
+          return;
+        }
+
+        statusEl.innerHTML = "Menarik data dari URL API JSON...";
         try {
           const res = await fetch(trimmed, { headers: { "Accept": "application/json" } });
-          const json = await res.json();
+          const rawText = await res.text();
+          if (rawText.trim().startsWith("<")) {
+            throw new Error("Alamat tersebut mengembalikan halaman HTML, bukan API JSON. Unduh file CSV dari halaman tersebut lalu unggah lewat menu Koreksi / CSV.");
+          }
+          const json = JSON.parse(rawText);
           const records = Array.isArray(json) ? json : (json.data || []);
           const { updatedCount, maxYear, bulkItems } = applyOpenDataJabarRecords(records);
-          if (updatedCount === 0) throw new Error("Kolom wilayah tidak cocok dengan peta.");
+          if (updatedCount === 0) throw new Error("Tidak ada nama desa/kelurahan yang cocok dengan 19 kecamatan di peta.");
 
           syncAllRwData();
           populateAdminDropdowns();
@@ -1082,21 +1135,18 @@
           statusEl.innerHTML = `<span class="text-emerald-700">Sukses! ${updatedCount} kelurahan/desa diperbarui ke Master_RW.</span>`;
           return;
         } catch (err) {
-          statusEl.innerHTML = `<span class="text-rose-600">Gagal menarik URL kustom: ${err.message}</span>`;
+          statusEl.innerHTML = `<span class="text-rose-600">${err.message}</span>`;
           return;
         }
       }
 
       statusEl.innerHTML = `
         <div class="p-2.5 mt-1 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 font-normal space-y-2">
-          <div class="font-bold text-amber-900">Portal Jabar telah bermigrasi ke Galura Data Jabar</div>
-          <p class="text-[10.5px] leading-snug">Endpoint API lama sudah dinonaktifkan oleh portal. Peta tetap aktif membaca tab <strong>Master_RW</strong> di Google Sheets. Untuk memperbarui angka RW secara massal:</p>
+          <div class="font-bold text-amber-900">Panduan Impor Dataset Galura Data Jabar</div>
+          <p class="text-[10.5px] leading-snug">Unduh file <strong>CSV</strong> dari portal Galura Data Jabar, lalu unggah langsung ke tab <strong>Master_RW</strong> Google Sheets:</p>
           <div class="flex flex-wrap gap-1.5 pt-0.5">
             <a href="${GALURA_DATA_JABAR_SEARCH}" target="_blank" rel="noopener" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-md font-bold text-[10px]">
-              1. Jelajahi Dataset Galura Jabar
-            </a>
-            <a href="${GALURA_DATA_JABAR_HOME}" target="_blank" rel="noopener" class="px-2.5 py-1 bg-white border border-slate-300 text-slate-800 hover:bg-slate-100 rounded-md font-bold text-[10px]">
-              Beranda Galura Jabar
+              1. Cari & Unduh CSV di Galura Jabar
             </a>
             <button type="button" onclick="downloadMasterRwCsvTemplate()" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-900 text-white rounded-md font-bold text-[10px]">
               Unduh Template CSV
@@ -2003,6 +2053,14 @@
     document.getElementById("toggleKelurahan").addEventListener("change", (e) => e.target.checked ? map.addLayer(layerKelurahan) : map.removeLayer(layerKelurahan));
     document.getElementById("toggleRwNodes").addEventListener("change", (e) => e.target.checked ? map.addLayer(layerRwNodes) : map.removeLayer(layerRwNodes));
     document.getElementById("toggleZone").addEventListener("change", (e) => e.target.checked ? map.addLayer(layerZones) : map.removeLayer(layerZones));
+
+    document.getElementById("rwSpreadSlider").addEventListener("input", (e) => {
+      const pct = Number(e.target.value) || 88;
+      rwSpreadFactor = pct / 100;
+      document.getElementById("rwSpreadValueLabel").textContent = `${pct}%`;
+      syncAllRwData();
+      applyFilters(false);
+    });
 
     document.getElementById("resetViewBtn").addEventListener("click", () => {
       activeRegionFilter = "ALL";
