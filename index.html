@@ -487,7 +487,7 @@
           </div>
           <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-[11px] text-slate-600 space-y-1">
             <div class="font-bold text-slate-800">Tips Deployment Permanen (Google Sites):</div>
-            <p>Untuk pemakaian di Google Sites semua pengguna, tempel juga URL <code class="font-mono text-indigo-700">/exec</code> Anda ke variabel <code class="font-mono text-indigo-700">https://script.google.com/macros/s/AKfycbzLcdIOHXwvANAIG7JxNsn42B_O1C9UKMR1BRIxsd6TSZYdoJiROOAvl8W2sOrw8x2x5Q/exec</code> di dalam file <code class="font-mono">index.html</code> sebelum diunggah ke GitHub Pages.</p>
+            <p>Untuk pemakaian di Google Sites semua pengguna, tempel juga URL <code class="font-mono text-indigo-700">/exec</code> Anda ke variabel <code class="font-mono text-indigo-700">DEFAULT_APPS_SCRIPT_URL</code> di dalam file <code class="font-mono">index.html</code> sebelum diunggah ke GitHub Pages.</p>
           </div>
           <div class="flex items-center justify-between gap-2 pt-1">
             <button id="syncJabarNowBtn" type="button" class="px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition">
@@ -550,7 +550,7 @@
     /**
      * TEMPEL URL WEB APP GOOGLE APPS SCRIPT (/exec) ANDA DI SINI:
      */
-    const DEFAULT_APPS_SCRIPT_URL = "";
+    const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzLcdIOHXwvANAIG7JxNsn42B_O1C9UKMR1BRIxsd6TSZYdoJiROOAvl8W2sOrw8x2x5Q/exec";
 
     function getActiveAppsScriptUrl() {
       const saved = localStorage.getItem("peta_rw_apps_script_url");
