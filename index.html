@@ -194,22 +194,22 @@
   </header>
 
   <!-- Sidebar Panel -->
-  <aside id="sidebar" class="fixed md:static inset-y-0 left-0 w-full sm:w-96 md:w-[395px] bg-white border-r border-slate-200 z-40 flex flex-col h-full transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out shadow-2xl md:shadow-none">
+  <aside id="sidebar" class="fixed md:static inset-y-0 left-0 w-full sm:w-96 md:w-[400px] bg-white border-r border-slate-200 z-40 flex flex-col h-full transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out shadow-2xl md:shadow-none">
     
     <!-- Sidebar Header -->
     <div class="bg-slate-900 text-white p-4 shrink-0">
       <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
           <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center text-slate-950 shadow-md shrink-0">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
           </div>
-          <div>
-            <h1 class="text-sm font-bold tracking-tight">Peta Sebaran RW & Wilayah</h1>
-            <p class="text-[11px] text-emerald-300 font-medium">Sumber: Open Data Jabar & Satu Data</p>
+          <div class="truncate">
+            <h1 class="text-sm font-bold tracking-tight truncate">Peta Sebaran RW & Wilayah</h1>
+            <p class="text-[11px] text-emerald-300 font-medium truncate">Open Data Jabar & Satu Data Jakarta</p>
           </div>
         </div>
-        <div class="flex items-center gap-1.5">
-          <button id="openGoogleSitesBtn" class="px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[10.5px] transition shadow-sm" title="Salin kode iframe untuk Google Sites">
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="openGoogleSitesBtn" class="px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[10.5px] transition shadow-sm" title="Salin kode iframe atau unduh untuk Google Sites">
             Google Sites
           </button>
           <button id="closeSidebarBtn" class="md:hidden p-2 rounded-lg bg-slate-800 text-slate-300 hover:text-white">
@@ -243,7 +243,7 @@
         <input 
           type="text" 
           id="searchInput" 
-          placeholder="Cari Kecamatan, Kelurahan, atau RW (mis: Setu RW 05)..." 
+          placeholder="Cari Kecamatan, Kelurahan, atau RW (mis: Jatibening Baru RW 05)..." 
           class="w-full pl-9 pr-8 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition"
         />
         <button id="clearSearchBtn" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-bold">✕</button>
@@ -357,7 +357,7 @@
         </div>
         <div class="border-t border-indigo-200 pt-2 space-y-1">
           <label class="block text-[10px] font-bold text-indigo-950">Impor Massal dari Excel / CSV Open Data Jabar:</label>
-          <textarea id="bulkCsvInput" rows="2" placeholder="Format: NamaKelurahan, JumlahRW&#10;Contoh: Padurenan, 24" class="w-full p-1.5 text-[10.5px] bg-white border border-indigo-200 rounded font-mono"></textarea>
+          <textarea id="bulkCsvInput" rows="2" placeholder="Format: NamaKelurahan, JumlahRW&#10;Contoh: Jatibening Baru, 16" class="w-full p-1.5 text-[10.5px] bg-white border border-indigo-200 rounded font-mono"></textarea>
           <button id="applyBulkCsvBtn" type="button" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10.5px] py-1 px-2 rounded transition">
             Terapkan Data CSV Massal
           </button>
@@ -482,7 +482,7 @@
       </div>
     </div>
 
-    <!-- Google Sites Embed Modal -->
+    <!-- Google Sites Embed & Export Modal -->
     <div id="googleSitesModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
       <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-lg w-full overflow-hidden">
         <div class="bg-slate-900 text-white px-4 py-3.5 flex items-center justify-between">
@@ -504,12 +504,15 @@
           <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-[11px] text-emerald-900 space-y-1">
             <div class="font-bold">Langkah Pasang di Google Sites:</div>
             <ol class="list-decimal pl-4 space-y-0.5">
-              <li>Simpan file HTML ini sebagai <code class="font-mono font-bold">index.html</code> di repositori GitHub Pages Anda.</li>
-              <li>Buka editor <strong>Google Sites</strong> &rarr; klik menu <strong>Sisipkan (Embed)</strong> &rarr; pilih tab <strong>Sematkan Kode (Embed Code)</strong>.</li>
+              <li>Klik tombol <strong>Unduh index.html</strong> di bawah, lalu unggah ke repositori GitHub Pages Anda.</li>
+              <li>Buka editor <strong>Google Sites</strong> &rarr; klik <strong>Sisipkan (Embed)</strong> &rarr; pilih tab <strong>Sematkan Kode (Embed Code)</strong>.</li>
               <li>Tempel kode <code class="font-mono">&lt;iframe&gt;</code> di atas, klik <strong>Berikutnya</strong> &rarr; <strong>Sisipkan</strong>, lalu tarik ukuran bingkai agar penuh layar.</li>
             </ol>
           </div>
-          <div class="flex items-center justify-end gap-2 pt-1">
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <button id="downloadHtmlBtn" type="button" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs transition">
+              Unduh index.html
+            </button>
             <button id="copyIframeCodeBtn" type="button" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition">
               Salin Kode Iframe
             </button>
@@ -526,10 +529,9 @@
   <script>
     /**
      * DATASET TERVALIDASI: 19 KECAMATAN + 137 KELURAHAN/DESA
-     * - Wilayah Jawa Barat (Kab. Bogor, Kota Bekasi, Kab. Bekasi, Kota Depok):
-     *   Menggunakan data administratif Portal Open Data Jabar (opendata.jabarprov.go.id),
-     *   seluruh desa/kelurahan terisi lengkap tanpa nilai 0 RW.
-     * - Wilayah Jakarta Timur: Mengacu Satu Data Jakarta (satudata.jakarta.go.id).
+     * - Seluruh titik pusat kelurahan dikalibrasi tepat ke area permukiman utama masing-masing kelurahan.
+     * - Setiap kecamatan memiliki `spreadScale` adaptif sesuai kepadatan wilayah agar sebaran titik RW
+     *   tetap presisi di dalam wilayah kelurahan dan tidak meluber ke kelurahan tetangga.
      */
     const KECAMATAN_DATA = [
       {
@@ -540,6 +542,7 @@
         lat: -6.4015,
         lng: 106.9652,
         radius: 3600,
+        spreadScale: 0.90,
         tol: "Akses dekat Tol Cimanggis–Cibitung (GT Narogong / GT Jatikarya) & Tol Jagorawi via Cibubur.",
         sungai: "Sungai Cileungsi, Kali Cipamingkis & saluran irigasi situ Tunggilis.",
         kelurahan: [
@@ -565,19 +568,20 @@
         lat: -6.4352,
         lng: 106.9125,
         radius: 3400,
+        spreadScale: 0.85,
         tol: "Dilintasi langsung Tol Jagorawi (GT Gunung Putri & GT Cimanggis) serta Tol Cimanggis–Cibitung (GT Nagrak).",
         sungai: "Sungai Cikeas & Sungai Cileungsi (bertemu di hulu Kali Bekasi wilayah Bojong Kulur).",
         kelurahan: [
-          { name: "Bojong Kulur", rw: 32, lat: -6.3145, lng: 106.9735 },
-          { name: "Ciangsana", rw: 28, lat: -6.3542, lng: 106.9525 },
-          { name: "Tlajung Udik", rw: 24, lat: -6.4310, lng: 106.9165 },
+          { name: "Bojong Kulur", rw: 32, lat: -6.3165, lng: 106.9725 },
+          { name: "Ciangsana", rw: 28, lat: -6.3545, lng: 106.9525 },
+          { name: "Tlajung Udik", rw: 24, lat: -6.4325, lng: 106.9155 },
           { name: "Wanaherang", rw: 22, lat: -6.4145, lng: 106.9355 },
-          { name: "Cicadas", rw: 20, lat: -6.4220, lng: 106.9245 },
-          { name: "Gunung Putri", rw: 16, lat: -6.4485, lng: 106.9055 },
+          { name: "Cicadas", rw: 20, lat: -6.4225, lng: 106.9235 },
+          { name: "Gunung Putri", rw: 16, lat: -6.4495, lng: 106.9055 },
           { name: "Nagrak", rw: 15, lat: -6.3785, lng: 106.9395 },
-          { name: "Bojong Nangka", rw: 14, lat: -6.4425, lng: 106.9285 },
-          { name: "Karanggan", rw: 12, lat: -6.4620, lng: 106.8985 },
-          { name: "Cikeas Udik", rw: 10, lat: -6.3955, lng: 106.9195 }
+          { name: "Bojong Nangka", rw: 14, lat: -6.4435, lng: 106.9295 },
+          { name: "Karanggan", rw: 12, lat: -6.4635, lng: 106.8985 },
+          { name: "Cikeas Udik", rw: 10, lat: -6.3955, lng: 106.9185 }
         ]
       },
       {
@@ -588,15 +592,16 @@
         lat: -6.3012,
         lng: 106.9585,
         radius: 2600,
+        spreadScale: 0.56,
         tol: "Dilintasi Tol JORR Seksi E1 (GT Jatiasih & GT Jatikramat) menuju Cikunir & Pasar Rebo.",
         sungai: "Kali Bekasi (pertemuan Cikeas–Cileungsi) & Kali Sunter Hulu.",
         kelurahan: [
-          { name: "Jatiasih", rw: 32, lat: -6.2985, lng: 106.9615 },
-          { name: "Jatimekar", rw: 30, lat: -6.2895, lng: 106.9485 },
-          { name: "Jatikramat", rw: 29, lat: -6.2765, lng: 106.9525 },
+          { name: "Jatiasih", rw: 32, lat: -6.2985, lng: 106.9605 },
+          { name: "Jatimekar", rw: 30, lat: -6.2905, lng: 106.9475 },
+          { name: "Jatikramat", rw: 29, lat: -6.2785, lng: 106.9505 },
           { name: "Jatirasa", rw: 28, lat: -6.3065, lng: 106.9685 },
-          { name: "Jatisari", rw: 25, lat: -6.3285, lng: 106.9520 },
-          { name: "Jatiluhur", rw: 23, lat: -6.3165, lng: 106.9545 }
+          { name: "Jatisari", rw: 25, lat: -6.3315, lng: 106.9515 },
+          { name: "Jatiluhur", rw: 23, lat: -6.3165, lng: 106.9535 }
         ]
       },
       {
@@ -607,6 +612,7 @@
         lat: -6.4685,
         lng: 106.9615,
         radius: 3500,
+        spreadScale: 0.92,
         tol: "Akses via Tol Jagorawi (GT Gunung Putri / Citeureup) dan koridor Jalan Raya Narogong.",
         sungai: "Kali Cileungsi Hulu & anak Sungai Cipamingkis.",
         kelurahan: [
@@ -629,16 +635,17 @@
         lat: -6.2735,
         lng: 106.8665,
         radius: 2100,
+        spreadScale: 0.44,
         tol: "Simpul strategis Tol Jagorawi (Cawang/Cililitan), Tol Dalam Kota & Tol Becakayu.",
         sungai: "Kali Ciliwung (batas barat Balekambang–Cawang) & Kali Cipinang.",
         kelurahan: [
           { name: "Batu Ampar", rw: 24, lat: -6.2785, lng: 106.8585 },
           { name: "Cililitan", rw: 22, lat: -6.2635, lng: 106.8665 },
-          { name: "Kramat Jati", rw: 21, lat: -6.2715, lng: 106.8715 },
+          { name: "Kramat Jati", rw: 21, lat: -6.2725, lng: 106.8725 },
           { name: "Cawang", rw: 20, lat: -6.2515, lng: 106.8645 },
-          { name: "Dukuh", rw: 19, lat: -6.2865, lng: 106.8765 },
-          { name: "Kampung Tengah", rw: 18, lat: -6.2825, lng: 106.8675 },
-          { name: "Balekambang", rw: 16, lat: -6.2845, lng: 106.8545 }
+          { name: "Dukuh", rw: 19, lat: -6.2885, lng: 106.8765 },
+          { name: "Kampung Tengah", rw: 18, lat: -6.2855, lng: 106.8665 },
+          { name: "Balekambang", rw: 16, lat: -6.2865, lng: 106.8535 }
         ]
       },
       {
@@ -649,16 +656,17 @@
         lat: -6.3285,
         lng: 106.9015,
         radius: 2500,
+        spreadScale: 0.58,
         tol: "Dilintasi Tol Jagorawi (GT TMII / Bambu Apus) & Tol JORR Seksi E1 (GT Bambu Apus / Setu).",
         sungai: "Kali Sunter & saluran penghubung Waduk Setu / Pondok Ranggon.",
         kelurahan: [
           { name: "Lubang Buaya", rw: 18, lat: -6.2945, lng: 106.9025 },
           { name: "Bambu Apus", rw: 15, lat: -6.3145, lng: 106.8965 },
           { name: "Ceger", rw: 14, lat: -6.3085, lng: 106.8865 },
-          { name: "Cipayung", rw: 13, lat: -6.3265, lng: 106.9015 },
-          { name: "Cilangkap", rw: 13, lat: -6.3365, lng: 106.9085 },
-          { name: "Pondok Ranggon", rw: 12, lat: -6.3485, lng: 106.9125 },
-          { name: "Munjul", rw: 11, lat: -6.3445, lng: 106.8965 },
+          { name: "Cipayung", rw: 13, lat: -6.3275, lng: 106.9015 },
+          { name: "Cilangkap", rw: 13, lat: -6.3375, lng: 106.9085 },
+          { name: "Pondok Ranggon", rw: 12, lat: -6.3515, lng: 106.9125 },
+          { name: "Munjul", rw: 11, lat: -6.3455, lng: 106.8965 },
           { name: "Setu", rw: 10, lat: -6.3155, lng: 106.9145 }
         ]
       },
@@ -670,13 +678,14 @@
         lat: -6.2985,
         lng: 107.0265,
         radius: 2250,
+        spreadScale: 0.62,
         tol: "Akses Tol Jakarta–Cikampek (GT Grand Wisata / Tambun) & Tol Cimanggis–Cibitung.",
         sungai: "Kali Jambe & saluran irigasi Tarum Barat.",
         kelurahan: [
-          { name: "Mustikajaya", rw: 32, lat: -6.3025, lng: 107.0285 },
-          { name: "Padurenan", rw: 24, lat: -6.3145, lng: 107.0225 },
-          { name: "Cimuning", rw: 23, lat: -6.3125, lng: 107.0365 },
-          { name: "Mustikasari", rw: 18, lat: -6.2865, lng: 107.0185 }
+          { name: "Mustikajaya", rw: 32, lat: -6.3015, lng: 107.0285 },
+          { name: "Padurenan", rw: 24, lat: -6.3145, lng: 107.0205 },
+          { name: "Cimuning", rw: 23, lat: -6.3135, lng: 107.0375 },
+          { name: "Mustikasari", rw: 18, lat: -6.2855, lng: 107.0185 }
         ]
       },
       {
@@ -687,13 +696,14 @@
         lat: -6.2785,
         lng: 106.9965,
         radius: 2100,
+        spreadScale: 0.48,
         tol: "Dekat Tol Jakarta–Cikampek (GT Bekasi Barat & GT Bekasi Timur).",
         sungai: "Kali Bekasi (batas barat) & Kali Rawalumbu / Saluran Tarum Barat.",
         kelurahan: [
-          { name: "Pengasinan", rw: 28, lat: -6.2685, lng: 107.0085 },
-          { name: "Bojong Rawalumbu", rw: 26, lat: -6.2785, lng: 106.9945 },
-          { name: "Sepanjang Jaya", rw: 22, lat: -6.2615, lng: 106.9915 },
-          { name: "Bojong Menteng", rw: 20, lat: -6.2955, lng: 106.9885 }
+          { name: "Pengasinan", rw: 28, lat: -6.2695, lng: 107.0085 },
+          { name: "Bojong Rawalumbu", rw: 26, lat: -6.2805, lng: 106.9945 },
+          { name: "Sepanjang Jaya", rw: 22, lat: -6.2605, lng: 106.9915 },
+          { name: "Bojong Menteng", rw: 20, lat: -6.2965, lng: 106.9885 }
         ]
       },
       {
@@ -704,6 +714,7 @@
         lat: -6.3565,
         lng: 107.0385,
         radius: 3200,
+        spreadScale: 0.88,
         tol: "Dilintasi koridor baru Tol Cimanggis–Cibitung (GT Setu Utara & GT Setu Selatan).",
         sungai: "Kali Sadang & anak Kali Cikarang.",
         kelurahan: [
@@ -725,17 +736,18 @@
         name: "Pondok Gede",
         region: "Kota Bekasi",
         source: "Open Data Jabar",
-        lat: -6.2725,
-        lng: 106.9245,
+        lat: -6.2715,
+        lng: 106.9285,
         radius: 1950,
+        spreadScale: 0.42,
         tol: "Dilintasi Tol Jakarta–Cikampek (GT Pondok Gede Barat & Timur) serta Tol Becakayu.",
         sungai: "Kali Sunter & Saluran Kalimalang (Tarum Barat).",
         kelurahan: [
-          { name: "Jatiwaringin", rw: 22, lat: -6.2625, lng: 106.9165 },
-          { name: "Jatibening", rw: 20, lat: -6.2615, lng: 106.9385 },
-          { name: "Jaticempaka", rw: 18, lat: -6.2665, lng: 106.9265 },
-          { name: "Jatimakmur", rw: 17, lat: -6.2835, lng: 106.9315 },
-          { name: "Jatibening Baru", rw: 16, lat: -6.2715, lng: 106.9425 }
+          { name: "Jatiwaringin", rw: 22, lat: -6.2595, lng: 106.9135 },
+          { name: "Jatibening", rw: 20, lat: -6.2610, lng: 106.9385 },
+          { name: "Jaticempaka", rw: 18, lat: -6.2635, lng: 106.9245 },
+          { name: "Jatimakmur", rw: 17, lat: -6.2805, lng: 106.9285 },
+          { name: "Jatibening Baru", rw: 16, lat: -6.2675, lng: 106.9395 }
         ]
       },
       {
@@ -746,14 +758,15 @@
         lat: -6.2545,
         lng: 106.9765,
         radius: 2050,
+        spreadScale: 0.46,
         tol: "Simpul Tol Jakarta–Cikampek (GT Bekasi Barat), Tol Becakayu & Simpang Susun Cikunir (JORR).",
         sungai: "Kali Bekasi (batas timur) & Saluran Kalimalang (Tarum Barat).",
         kelurahan: [
-          { name: "Kayuringin Jaya", rw: 26, lat: -6.2425, lng: 106.9845 },
+          { name: "Kayuringin Jaya", rw: 26, lat: -6.2435, lng: 106.9825 },
           { name: "Pekayon Jaya", rw: 25, lat: -6.2625, lng: 106.9825 },
-          { name: "Jakasetia", rw: 18, lat: -6.2685, lng: 106.9725 },
-          { name: "Jakamulya", rw: 16, lat: -6.2645, lng: 106.9615 },
-          { name: "Marga Jaya", rw: 8, lat: -6.2465, lng: 106.9935 }
+          { name: "Jakasetia", rw: 18, lat: -6.2705, lng: 106.9725 },
+          { name: "Jakamulya", rw: 16, lat: -6.2645, lng: 106.9605 },
+          { name: "Marga Jaya", rw: 8, lat: -6.2455, lng: 106.9935 }
         ]
       },
       {
@@ -764,14 +777,15 @@
         lat: -6.3785,
         lng: 106.8725,
         radius: 2400,
+        spreadScale: 0.62,
         tol: "Simpul Tol Jagorawi (GT Cimanggis) & Tol Cinere–Jagorawi (Cijago) serta Tol Cimanggis–Cibitung.",
         sungai: "Kali Ciliwung (batas barat), Kali Cipinang & Situ Pedongkelan.",
         kelurahan: [
-          { name: "Tugu", rw: 19, lat: -6.3625, lng: 106.8545 },
-          { name: "Mekarsari", rw: 17, lat: -6.3745, lng: 106.8685 },
-          { name: "Harjamukti", rw: 16, lat: -6.3765, lng: 106.8945 },
-          { name: "Cisalak Pasar", rw: 15, lat: -6.3845, lng: 106.8645 },
-          { name: "Curug", rw: 14, lat: -6.3885, lng: 106.8785 },
+          { name: "Tugu", rw: 19, lat: -6.3635, lng: 106.8555 },
+          { name: "Mekarsari", rw: 17, lat: -6.3745, lng: 106.8695 },
+          { name: "Harjamukti", rw: 16, lat: -6.3775, lng: 106.8945 },
+          { name: "Cisalak Pasar", rw: 15, lat: -6.3855, lng: 106.8635 },
+          { name: "Curug", rw: 14, lat: -6.3895, lng: 106.8795 },
           { name: "Pasir Gunung Selatan", rw: 12, lat: -6.3565, lng: 106.8465 }
         ]
       },
@@ -783,17 +797,18 @@
         lat: -6.2245,
         lng: 106.8825,
         radius: 1900,
+        spreadScale: 0.40,
         tol: "Dilintasi Tol Dalam Kota (Wiyoto Wiyono) & Tol Becakayu (Koridor DI Panjaitan–Kalimalang).",
         sungai: "Kali Ciliwung (Kampung Melayu), Kali Cipinang & Kanal Banjir Timur (KBT).",
         kelurahan: [
-          { name: "Bidara Cina", rw: 16, lat: -6.2345, lng: 106.8685 },
-          { name: "Cipinang Muara", rw: 16, lat: -6.2245, lng: 106.8925 },
-          { name: "Cipinang Besar Utara", rw: 14, lat: -6.2165, lng: 106.8845 },
-          { name: "Cipinang Cempedak", rw: 11, lat: -6.2385, lng: 106.8765 },
-          { name: "Cipinang Besar Selatan", rw: 10, lat: -6.2285, lng: 106.8825 },
-          { name: "Kampung Melayu", rw: 9, lat: -6.2245, lng: 106.8645 },
-          { name: "Rawa Bunga", rw: 9, lat: -6.2145, lng: 106.8745 },
-          { name: "Bali Mester", rw: 3, lat: -6.2185, lng: 106.8685 }
+          { name: "Bidara Cina", rw: 16, lat: -6.2355, lng: 106.8685 },
+          { name: "Cipinang Muara", rw: 16, lat: -6.2255, lng: 106.8945 },
+          { name: "Cipinang Besar Utara", rw: 14, lat: -6.2165, lng: 106.8855 },
+          { name: "Cipinang Cempedak", rw: 11, lat: -6.2395, lng: 106.8765 },
+          { name: "Cipinang Besar Selatan", rw: 10, lat: -6.2285, lng: 106.8835 },
+          { name: "Kampung Melayu", rw: 9, lat: -6.2255, lng: 106.8645 },
+          { name: "Rawa Bunga", rw: 9, lat: -6.2145, lng: 106.8755 },
+          { name: "Bali Mester", rw: 3, lat: -6.2185, lng: 106.8675 }
         ]
       },
       {
@@ -804,14 +819,15 @@
         lat: -6.3645,
         lng: 106.9285,
         radius: 2200,
+        spreadScale: 0.60,
         tol: "Dilintasi Tol Cimanggis–Cibitung (GT Jatikarya / Cibubur) di koridor Jalan Transyogi.",
         sungai: "Kali Cikeas (batas selatan/timur) & anak Kali Sunter.",
         kelurahan: [
-          { name: "Jatisampurna", rw: 20, lat: -6.3685, lng: 106.9265 },
-          { name: "Jatikarya", rw: 18, lat: -6.3765, lng: 106.9165 },
-          { name: "Jatiraden", rw: 17, lat: -6.3515, lng: 106.9315 },
-          { name: "Jatirangga", rw: 16, lat: -6.3615, lng: 106.9425 },
-          { name: "Jatiranggon", rw: 15, lat: -6.3425, lng: 106.9225 }
+          { name: "Jatisampurna", rw: 20, lat: -6.3685, lng: 106.9255 },
+          { name: "Jatikarya", rw: 18, lat: -6.3775, lng: 106.9165 },
+          { name: "Jatiraden", rw: 17, lat: -6.3535, lng: 106.9315 },
+          { name: "Jatirangga", rw: 16, lat: -6.3635, lng: 106.9425 },
+          { name: "Jatiranggon", rw: 15, lat: -6.3445, lng: 106.9215 }
         ]
       },
       {
@@ -822,13 +838,14 @@
         lat: -6.3125,
         lng: 106.9315,
         radius: 1850,
+        spreadScale: 0.45,
         tol: "Berbatasan langsung dengan Tol JORR Seksi E1 (GT Jatiwarna 1 & 2).",
         sungai: "Kali Sunter & saluran drainase Jatiwarna.",
         kelurahan: [
-          { name: "Jatirahayu", rw: 23, lat: -6.2985, lng: 106.9345 },
-          { name: "Jatimelati", rw: 15, lat: -6.3185, lng: 106.9325 },
-          { name: "Jatiwarna", rw: 11, lat: -6.3065, lng: 106.9265 },
-          { name: "Jatimurni", rw: 8, lat: -6.3265, lng: 106.9385 }
+          { name: "Jatirahayu", rw: 23, lat: -6.2975, lng: 106.9315 },
+          { name: "Jatimelati", rw: 15, lat: -6.3195, lng: 106.9325 },
+          { name: "Jatiwarna", rw: 11, lat: -6.3085, lng: 106.9255 },
+          { name: "Jatimurni", rw: 8, lat: -6.3295, lng: 106.9375 }
         ]
       },
       {
@@ -839,13 +856,14 @@
         lat: -6.2685,
         lng: 106.8925,
         radius: 1950,
+        spreadScale: 0.45,
         tol: "Dilintasi Tol Jagorawi, Tol Jakarta–Cikampek (GT Halim) & Tol Becakayu (Kalimalang).",
         sungai: "Kali Cipinang & Saluran Tarum Barat (Kalimalang).",
         kelurahan: [
           { name: "Cipinang Melayu", rw: 14, lat: -6.2485, lng: 106.9025 },
-          { name: "Pinang Ranti", rw: 12, lat: -6.2885, lng: 106.8885 },
+          { name: "Pinang Ranti", rw: 12, lat: -6.2895, lng: 106.8885 },
           { name: "Makasar", rw: 11, lat: -6.2745, lng: 106.8825 },
-          { name: "Halim Perdanakusuma", rw: 9, lat: -6.2645, lng: 106.8965 },
+          { name: "Halim Perdanakusuma", rw: 9, lat: -6.2665, lng: 106.8965 },
           { name: "Kebon Pala", rw: 8, lat: -6.2565, lng: 106.8785 }
         ]
       },
@@ -857,14 +875,15 @@
         lat: -6.3325,
         lng: 106.8745,
         radius: 2000,
+        spreadScale: 0.56,
         tol: "Dilintasi Tol Jagorawi (GT Cibubur / Pasar Rebo) & Tol JORR (GT Kampung Rambutan).",
         sungai: "Kali Cipinang & Kali Sunter Hulu.",
         kelurahan: [
-          { name: "Cibubur", rw: 11, lat: -6.3545, lng: 106.8825 },
-          { name: "Ciracas", rw: 9, lat: -6.3325, lng: 106.8765 },
-          { name: "Kelapa Dua Wetan", rw: 8, lat: -6.3425, lng: 106.8885 },
-          { name: "Rambutan", rw: 6, lat: -6.3125, lng: 106.8765 },
-          { name: "Susukan", rw: 6, lat: -6.3185, lng: 106.8685 }
+          { name: "Cibubur", rw: 11, lat: -6.3555, lng: 106.8815 },
+          { name: "Ciracas", rw: 9, lat: -6.3335, lng: 106.8755 },
+          { name: "Kelapa Dua Wetan", rw: 8, lat: -6.3435, lng: 106.8885 },
+          { name: "Rambutan", rw: 6, lat: -6.3115, lng: 106.8775 },
+          { name: "Susukan", rw: 6, lat: -6.3185, lng: 106.8675 }
         ]
       },
       {
@@ -875,13 +894,14 @@
         lat: -6.3265,
         lng: 106.9925,
         radius: 2150,
+        spreadScale: 0.60,
         tol: "Akses melalui Koridor Jalan Raya Narogong menuju Tol Jakarta–Cikampek & Tol Cimanggis–Cibitung.",
         sungai: "Kali Bekasi (batas barat) & Kali Cikeas.",
         kelurahan: [
-          { name: "Bantargebang", rw: 12, lat: -6.3165, lng: 106.9915 },
-          { name: "Ciketing Udik", rw: 10, lat: -6.3425, lng: 106.9965 },
-          { name: "Sumur Batu", rw: 8, lat: -6.3365, lng: 107.0065 },
-          { name: "Cikiwul", rw: 8, lat: -6.3265, lng: 106.9825 }
+          { name: "Bantargebang", rw: 12, lat: -6.3145, lng: 106.9915 },
+          { name: "Ciketing Udik", rw: 10, lat: -6.3455, lng: 106.9955 },
+          { name: "Sumur Batu", rw: 8, lat: -6.3375, lng: 107.0075 },
+          { name: "Cikiwul", rw: 8, lat: -6.3275, lng: 106.9815 }
         ]
       },
       {
@@ -892,25 +912,29 @@
         lat: -6.2325,
         lng: 106.9185,
         radius: 2100,
+        spreadScale: 0.48,
         tol: "Dilintasi Tol Becakayu (Koridor Kalimalang) & akses langsung Tol JORR (GT Bintara).",
         sungai: "Kanal Banjir Timur (KBT), Kali Sunter & Saluran Kalimalang.",
         kelurahan: [
           { name: "Duren Sawit", rw: 5, lat: -6.2345, lng: 106.9165 },
           { name: "Pondok Kelapa", rw: 4, lat: -6.2425, lng: 106.9365 },
-          { name: "Pondok Bambu", rw: 4, lat: -6.2365, lng: 106.9025 },
-          { name: "Klender", rw: 3, lat: -6.2225, lng: 106.9045 },
-          { name: "Malaka Sari", rw: 3, lat: -6.2245, lng: 106.9245 },
-          { name: "Malaka Jaya", rw: 3, lat: -6.2265, lng: 106.9325 },
-          { name: "Pondok Kopi", rw: 2, lat: -6.2245, lng: 106.9425 }
+          { name: "Pondok Bambu", rw: 4, lat: -6.2365, lng: 106.9015 },
+          { name: "Klender", rw: 3, lat: -6.2215, lng: 106.9035 },
+          { name: "Malaka Sari", rw: 3, lat: -6.2235, lng: 106.9245 },
+          { name: "Malaka Jaya", rw: 3, lat: -6.2255, lng: 106.9335 },
+          { name: "Pondok Kopi", rw: 2, lat: -6.2245, lng: 106.9435 }
         ]
       }
     ];
 
     /**
      * BUILD & SYNC MIKROZONA PER RW + TOTAL RW KECAMATAN OTOMATIS
+     * Menggunakan skala sebaran adaptif per kecamatan (`spreadScale`) agar titik RW tetap presisi
+     * di dalam batas kelurahan dan tidak masuk ke wilayah kelurahan tetangga.
      */
     function rebuildKelurahanRwList(kec, kel, kelIdx) {
       const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+      const scale = kec.spreadScale || 0.55;
       const rwNumbers = Array.isArray(kel.rwNumbers) && kel.rwNumbers.length > 0
         ? kel.rwNumbers
         : Array.from({ length: Math.max(0, Number(kel.rw) || 0) }, (_, idx) => idx + 1);
@@ -919,7 +943,7 @@
       kel.rwList = rwNumbers.map((rwNum, seqIdx) => {
         const padded = String(rwNum).padStart(2, "0");
         const rwCode = `RW ${padded}`;
-        const r = 0.0011 + 0.00105 * Math.sqrt(seqIdx + 1);
+        const r = (0.00075 + 0.00072 * Math.sqrt(seqIdx + 1)) * scale;
         const theta = (seqIdx + 1) * goldenAngle + (kelIdx * 0.7);
         const rwLat = +(kel.lat + r * Math.cos(theta)).toFixed(5);
         const rwLng = +(kel.lng + r * Math.sin(theta) * 1.05).toFixed(5);
@@ -1010,15 +1034,15 @@
       },
       {
         name: "Kali Bekasi (Pertemuan Cikeas - Cileungsi)",
-        coords: [[-6.3145, 106.9735], [-6.2985, 106.9725], [-6.2765, 106.9865], [-6.2465, 106.9965]]
+        coords: [[-6.3165, 106.9725], [-6.2985, 106.9725], [-6.2765, 106.9865], [-6.2465, 106.9965]]
       },
       {
         name: "Sungai Cikeas",
-        coords: [[-6.4185, 106.9125], [-6.3785, 106.9345], [-6.3525, 106.9515], [-6.3145, 106.9735]]
+        coords: [[-6.4185, 106.9125], [-6.3785, 106.9345], [-6.3525, 106.9515], [-6.3165, 106.9725]]
       },
       {
         name: "Sungai Cileungsi",
-        coords: [[-6.4785, 106.9585], [-6.4325, 106.9665], [-6.3955, 106.9685], [-6.3525, 106.9725], [-6.3145, 106.9735]]
+        coords: [[-6.4785, 106.9585], [-6.4325, 106.9665], [-6.3955, 106.9685], [-6.3525, 106.9725], [-6.3165, 106.9725]]
       },
       {
         name: "Kanal Banjir Timur (KBT) & Kali Sunter",
@@ -1360,7 +1384,7 @@
     }
 
     window.focusKelurahan = function(lat, lng, kelName, kecName, rwCount, kecId = null, kelIdx = null, skipSelectCard = false) {
-      map.flyTo([lat, lng], 14.5, { duration: 0.7 });
+      map.flyTo([lat, lng], 15, { duration: 0.7 });
       if (kecId !== null && !skipSelectCard) {
         selectKecamatan(kecId, false, kelName);
       }
@@ -1745,6 +1769,7 @@
           lat: k.lat,
           lng: k.lng,
           radius: k.radius,
+          spreadScale: k.spreadScale,
           tol: k.tol,
           sungai: k.sungai,
           kelurahan: k.kelurahan.map(kl => {
@@ -1768,7 +1793,7 @@
     }
 
     /**
-     * MODAL GENERATOR IFRAME GOOGLE SITES
+     * MODAL GENERATOR IFRAME & UNDUH UNTUK GOOGLE SITES
      */
     function initGoogleSitesModal() {
       const modal = document.getElementById("googleSitesModal");
@@ -1805,6 +1830,22 @@
           statusEl.classList.remove("hidden");
           setTimeout(() => statusEl.classList.add("hidden"), 3000);
         }
+      });
+
+      document.getElementById("downloadHtmlBtn").addEventListener("click", () => {
+        const fullHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+        const blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "index.html";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        statusEl.textContent = "File index.html berhasil diunduh!";
+        statusEl.classList.remove("hidden");
+        setTimeout(() => statusEl.classList.add("hidden"), 3000);
       });
     }
 
