@@ -337,7 +337,7 @@
       </div>
 
       <!-- Inline Quick RW Editor & CSV/JSON Batch Importer Drawer -->
-      <div id="rwEditorPanel" class="hidden bg-indigo-50/90 border border-indigo-200 rounded-lg p-2.5 space-y-2 text-xs max-h-60 overflow-y-auto">
+      <div id="rwEditorPanel" class="hidden bg-indigo-50/90 border border-indigo-200 rounded-lg p-2.5 space-y-2 text-xs max-h-64 overflow-y-auto">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-extrabold text-indigo-950">Koreksi RW (Otomatis Simpan ke Sheet)</span>
           <button id="closeRwEditorBtn" class="text-slate-500 hover:text-slate-800 font-bold text-xs">✕</button>
@@ -364,9 +364,15 @@
             Salin JS
           </button>
         </div>
-        <div class="border-t border-indigo-200 pt-2 space-y-1">
-          <label class="block text-[10px] font-bold text-indigo-950">Impor Massal CSV atau Tempel JSON Open Data Jabar:</label>
-          <textarea id="bulkCsvInput" rows="2" placeholder="Format CSV: NamaKelurahan, JumlahRW&#10;Atau tempel langsung isi JSON dari API Open Data Jabar" class="w-full p-1.5 text-[10.5px] bg-white border border-indigo-200 rounded font-mono"></textarea>
+        <div class="border-t border-indigo-200 pt-2 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label class="block text-[10px] font-bold text-indigo-950">Impor Massal CSV / JSON Open Data:</label>
+            <label class="cursor-pointer px-2 py-0.5 bg-white hover:bg-indigo-100 text-indigo-800 border border-indigo-300 rounded text-[10px] font-bold">
+              Pilih File (.csv/.json)
+              <input type="file" id="uploadDatasetFileInput" accept=".csv,.json,.txt" class="hidden" />
+            </label>
+          </div>
+          <textarea id="bulkCsvInput" rows="2" placeholder="Tempel CSV (NamaKelurahan, JumlahRW atau CSV Open Data Jabar) atau JSON di sini" class="w-full p-1.5 text-[10.5px] bg-white border border-indigo-200 rounded font-mono"></textarea>
           <button id="applyBulkCsvBtn" type="button" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10.5px] py-1 px-2 rounded transition">
             Terapkan CSV / JSON ke Sheet
           </button>
@@ -476,7 +482,7 @@
         <div class="bg-slate-900 text-white px-4 py-3.5 flex items-center justify-between">
           <div>
             <h3 class="text-sm font-extrabold">Koneksi Google Sheets & Apps Script</h3>
-            <p class="text-[11px] text-slate-300">Tarik data live dari tab Master_RW tanpa blokir CORS</p>
+            <p class="text-[11px] text-slate-300">Tarik data live dari tab Master_RW & Open Data Jabar</p>
           </div>
           <button id="closeSheetConfigModal" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-bold">✕</button>
         </div>
@@ -484,6 +490,10 @@
           <div>
             <label class="block text-[11px] font-bold text-slate-700 mb-1">URL Web App Google Apps Script (/exec):</label>
             <input type="text" id="appsScriptUrlInput" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs font-mono bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">URL API / Slug Dataset Open Data Jabar (Opsional - kosongkan untuk auto-cari):</label>
+            <input type="text" id="jabarApiCustomInput" placeholder="Otomatis cari katalog 'rukun warga' atau tempel URL API bigdata..." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs font-mono bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
           <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-[11px] text-slate-600 space-y-1">
             <div class="font-bold text-slate-800">Status Deployment Permanen:</div>
@@ -551,7 +561,7 @@
      * URL WEB APP GOOGLE APPS SCRIPT (/exec) SUDAH TERPASANG PERMANEN:
      */
     const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzLcdIOHXwvANAIG7JxNsn42B_O1C9UKMR1BRIxsd6TSZYdoJiROOAvl8W2s0rw8x2x5Q/exec";
-    const OPEN_DATA_JABAR_API = "https://data.jabarprov.go.id/api-backend/bigdata/dpmdes/od_17449_jml_rukun_warga_rw_berdasarkan_desakelurahan?limit=10000";
+    const OPEN_DATA_JABAR_PORTAL_SEARCH = "https://opendata.jabarprov.go.id/id/dataset?q=rukun+warga";
 
     function getActiveAppsScriptUrl() {
       const saved = localStorage.getItem("peta_rw_apps_script_url");
@@ -892,7 +902,7 @@
     syncAllRwData();
 
     /**
-     * SINKRONISASI LIVE DENGAN GOOGLE APPS SCRIPT & OPEN DATA JABAR
+     * SINKRONISASI LIVE DENGAN GOOGLE APPS SCRIPT & OPEN DATA JABAR (AUTO-DISCOVERY)
      */
     let lastSheetError = "";
 
@@ -960,53 +970,155 @@
       }
     }
 
+    function normalizeRegionName(raw) {
+      return String(raw || "")
+        .toUpperCase()
+        .replace(/KABUPATEN\s+|KOTA\s+|KAB\.\s*/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function normalizeKelName(raw) {
+      return String(raw || "")
+        .toUpperCase()
+        .replace(/^(KELURAHAN|DESA|KEL\.|DS\.)\s+/g, "")
+        .replace(/\s+/g, "")
+        .trim();
+    }
+
     function applyOpenDataJabarRecords(records) {
       if (!Array.isArray(records) || records.length === 0) return { updatedCount: 0, maxYear: "-", bulkItems: [] };
-      const maxYear = Math.max(...records.map(r => Number(r.tahun) || 0));
-      const latestRecords = records.filter(r => Number(r.tahun) === maxYear);
+      const years = records.map(r => Number(r.tahun) || 0).filter(y => y > 0);
+      const maxYear = years.length > 0 ? Math.max(...years) : 0;
+      const latestRecords = maxYear > 0 ? records.filter(r => Number(r.tahun) === maxYear) : records;
 
-      const lookupMap = {};
+      const lookupExact = {};
+      const lookupFallback = {};
+
       latestRecords.forEach(r => {
-        const kab = String(r.nama_kabupaten_kota || "").toUpperCase().replace(/KABUPATEN |KOTA /g, "").trim();
-        const desa = String(r.nama_desa_kelurahan || "").toUpperCase().replace(/\s+/g, "").trim();
-        const jmlRw = Number(r.jumlah_rw);
+        const kabRaw = r.nama_kabupaten_kota || r.bps_nama_kabupaten_kota || r.kemendagri_nama_kabupaten_kota || r.kabupaten_kota || "";
+        const desaRaw = r.nama_desa_kelurahan || r.bps_nama_desa_kelurahan || r.kemendagri_nama_desa_kelurahan || r.desa_kelurahan || r.kelurahan || "";
+        const rwRaw = r.jumlah_rw ?? r.jml_rw ?? r.jumlah_rukun_warga ?? r.rw;
+
+        const kab = normalizeRegionName(kabRaw);
+        const desa = normalizeKelName(desaRaw);
+        const jmlRw = Number(rwRaw);
+
         if (desa && !isNaN(jmlRw) && jmlRw > 0) {
-          lookupMap[kab + "|" + desa] = jmlRw;
+          if (kab) lookupExact[kab + "|" + desa] = jmlRw;
+          lookupFallback[desa] = jmlRw;
         }
       });
 
       const bulkItems = [];
       KECAMATAN_DATA.forEach(kec => {
-        const kabRaw = String(kec.region || "").toUpperCase().replace(/KABUPATEN |KOTA /g, "").trim();
+        const kabRaw = normalizeRegionName(kec.region);
         kec.kelurahan.forEach(kel => {
-          const kelRaw = String(kel.name || "").toUpperCase().replace(/\s+/g, "").trim();
-          const key = kabRaw + "|" + kelRaw;
-          if (lookupMap[key] !== undefined) {
+          const kelRaw = normalizeKelName(kel.name);
+          const matchedVal = lookupExact[kabRaw + "|" + kelRaw] !== undefined
+            ? lookupExact[kabRaw + "|" + kelRaw]
+            : (kec.region !== "Jakarta Timur" ? lookupFallback[kelRaw] : undefined);
+
+          if (matchedVal !== undefined) {
             delete kel.rwNumbers;
-            kel.rw = lookupMap[key];
-            bulkItems.push({ kelName: kel.name, rw: lookupMap[key] });
+            kel.rw = matchedVal;
+            bulkItems.push({ kelName: kel.name, rw: matchedVal });
           }
         });
-        if (kec.region !== "Jakarta Timur") {
-          kec.source = `Open Data Jabar (${maxYear})`;
+        if (kec.region !== "Jakarta Timur" && bulkItems.length > 0) {
+          kec.source = maxYear > 0 ? `Open Data Jabar (${maxYear})` : "Open Data Jabar";
         }
       });
 
-      return { updatedCount: bulkItems.length, maxYear, bulkItems };
+      return { updatedCount: bulkItems.length, maxYear: maxYear || "Terbaru", bulkItems };
     }
 
-    async function syncOpenDataJabarHybrid(statusEl) {
+    async function discoverOpenDataJabarEndpoints(customInput) {
+      const candidates = [];
+      const trimmed = (customInput || "").trim();
+
+      if (trimmed) {
+        if (trimmed.startsWith("http")) {
+          candidates.push(trimmed);
+        } else if (trimmed.includes("/")) {
+          candidates.push(`https://data.jabarprov.go.id/api-backend/bigdata/${trimmed.replace(/^\/+/, "")}?limit=10000`);
+          candidates.push(`https://opendata.jabarprov.go.id/api-backend/bigdata/${trimmed.replace(/^\/+/, "")}?limit=10000`);
+        } else {
+          candidates.push(`https://data.jabarprov.go.id/api-backend/bigdata/dpmdes/${trimmed}?limit=10000`);
+          candidates.push(`https://opendata.jabarprov.go.id/api-backend/bigdata/dpmdes/${trimmed}?limit=10000`);
+        }
+        return candidates;
+      }
+
+      // Cari otomatis slug dataset aktif dari katalog API Open Data Jabar
+      const searchUrls = [
+        "https://data.jabarprov.go.id/api-backend/datasets?search=rukun+warga&limit=25",
+        "https://opendata.jabarprov.go.id/api-backend/datasets?search=rukun+warga&limit=25"
+      ];
+
+      for (const sUrl of searchUrls) {
+        try {
+          const res = await fetch(sUrl, { headers: { "Accept": "application/json" } });
+          if (!res.ok) continue;
+          const json = await res.json();
+          const list = Array.isArray(json.data) ? json.data : [];
+          const rwDatasets = list.filter(item => {
+            const text = `${item.name || ""} ${item.slug || ""} ${item.table || ""}`.toLowerCase();
+            return (text.includes("rukun warga") || text.includes("rukun_warga") || text.includes("_rw_")) &&
+                   (text.includes("desa") || text.includes("kelurahan"));
+          });
+
+          rwDatasets.forEach(ds => {
+            const schema = ds.schema || "dpmdes";
+            const table = ds.table || ds.slug;
+            if (table) {
+              candidates.push(`https://data.jabarprov.go.id/api-backend/bigdata/${schema}/${table}?limit=10000`);
+              candidates.push(`https://opendata.jabarprov.go.id/api-backend/bigdata/${schema}/${table}?limit=10000`);
+            }
+          });
+          if (candidates.length > 0) break;
+        } catch (e) {
+          // Lanjut ke kandidat berikutnya
+        }
+      }
+
+      return [...new Set(candidates)];
+    }
+
+    async function syncOpenDataJabarHybrid(statusEl, customEndpoint = "") {
       statusEl.classList.remove("hidden");
-      statusEl.innerHTML = "Menarik API Open Data Jabar via browser...";
+      statusEl.innerHTML = "Mencari katalog dataset Rukun Warga di Open Data Jabar...";
 
       try {
-        const browserRes = await fetch(OPEN_DATA_JABAR_API, { headers: { "Accept": "application/json" } });
-        if (!browserRes.ok) throw new Error("HTTP " + browserRes.status);
+        const endpoints = await discoverOpenDataJabarEndpoints(customEndpoint);
+        if (endpoints.length === 0) {
+          throw new Error("Katalog dataset tidak merespons langsung dari browser.");
+        }
 
-        const json = await browserRes.json();
-        const records = json.data || [];
-        const { updatedCount, maxYear, bulkItems } = applyOpenDataJabarRecords(records);
-        if (updatedCount === 0) throw new Error("Tidak ada kecocokan wilayah.");
+        let validRecords = null;
+        let lastApiMsg = "";
+
+        for (const ep of endpoints) {
+          try {
+            const res = await fetch(ep, { headers: { "Accept": "application/json" } });
+            const json = await res.json();
+            if (res.ok && Array.isArray(json.data) && json.data.length > 0) {
+              validRecords = json.data;
+              break;
+            } else if (json && json.message) {
+              lastApiMsg = json.message;
+            }
+          } catch (e) {
+            lastApiMsg = e.message;
+          }
+        }
+
+        if (!validRecords) {
+          throw new Error(lastApiMsg || "Dataset belum ditemukan / dibatasi firewall.");
+        }
+
+        const { updatedCount, maxYear, bulkItems } = applyOpenDataJabarRecords(validRecords);
+        if (updatedCount === 0) throw new Error("Format kolom dataset tidak cocok dengan wilayah peta.");
 
         syncAllRwData();
         populateAdminDropdowns();
@@ -1020,23 +1132,16 @@
         statusEl.innerHTML = `<span class="text-emerald-700">Sukses! ${updatedCount} kelurahan/desa diperbarui dari Open Data Jabar (${maxYear}) ke Master_RW.</span>`;
         return;
       } catch (browserErr) {
-        statusEl.innerHTML = "Mencoba jalur server Apps Script...";
-        const res = await fetchFromGoogleSheets("sync_jabar");
-        if (res && res.syncMessage && !res.syncMessage.includes("403")) {
-          statusEl.textContent = res.syncMessage;
-          return;
-        }
-
         statusEl.innerHTML = `
           <div class="p-2.5 mt-1.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 font-normal space-y-1.5">
-            <div class="font-bold text-amber-900">Server Open Data Jabar memblokir akses otomatis (HTTP 403 WAF).</div>
-            <p class="text-[10.5px] leading-snug">Peta tetap berjalan lancar memakai data tab <strong>Master_RW</strong>. Untuk menyinkronkan angka terbaru Jabar secara manual:</p>
+            <div class="font-bold text-amber-900">Info Sinkronisasi API Jabar: ${browserErr.message}</div>
+            <p class="text-[10.5px] leading-snug">Peta tetap aktif menggunakan data tervalidasi di tab <strong>Master_RW</strong>. Untuk memperbarui dari portal resmi Open Data Jabar:</p>
             <div class="flex flex-wrap gap-2 pt-0.5">
-              <a href="${OPEN_DATA_JABAR_API}" target="_blank" rel="noopener" class="px-2.5 py-1 bg-amber-600 hover:bg-amber-700 text-white rounded-md font-bold text-[10px]">
-                1. Buka JSON Jabar di Tab Baru
+              <a href="${OPEN_DATA_JABAR_PORTAL_SEARCH}" target="_blank" rel="noopener" class="px-2.5 py-1 bg-amber-600 hover:bg-amber-700 text-white rounded-md font-bold text-[10px]">
+                1. Cari & Unduh CSV di Open Data Jabar
               </a>
               <button type="button" onclick="document.getElementById('sheetConfigModal').classList.add('hidden'); document.getElementById('rwEditorPanel').classList.remove('hidden');" class="px-2.5 py-1 bg-white border border-amber-400 text-amber-900 hover:bg-amber-100 rounded-md font-bold text-[10px]">
-                2. Tempel di Koreksi / CSV
+                2. Unggah CSV di Koreksi / CSV
               </button>
             </div>
           </div>
@@ -1544,12 +1649,87 @@
       renderMapFeatures(filtered);
     }
 
+    function parseCsvLine(line, delimiter = ",") {
+      const result = [];
+      let current = "";
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === delimiter && !inQuotes) {
+          result.push(current.trim());
+          current = "";
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current.trim());
+      return result;
+    }
+
+    function parseBulkCsvRecords(rawCsv) {
+      const lines = rawCsv.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (lines.length === 0) return [];
+
+      const delimiter = lines[0].includes(";") && !lines[0].includes(",") ? ";" : (lines[0].includes("\t") ? "\t" : ",");
+      const firstRow = parseCsvLine(lines[0], delimiter).map(h => h.toLowerCase().replace(/[^a-z0-9_]/g, ""));
+
+      const kelColIdx = firstRow.findIndex(h => h.includes("desa") || h.includes("kelurahan"));
+      const rwColIdx = firstRow.findIndex(h => h === "jumlah_rw" || h === "jml_rw" || h === "rw" || h.includes("rukun_warga"));
+      const kabColIdx = firstRow.findIndex(h => h.includes("kabupaten") || h.includes("kota"));
+      const tahunColIdx = firstRow.findIndex(h => h === "tahun" || h === "year");
+
+      if (kelColIdx !== -1 && rwColIdx !== -1) {
+        const records = [];
+        for (let i = 1; i < lines.length; i++) {
+          const cols = parseCsvLine(lines[i], delimiter);
+          if (cols.length <= Math.max(kelColIdx, rwColIdx)) continue;
+          records.push({
+            nama_kabupaten_kota: kabColIdx !== -1 ? cols[kabColIdx] : "",
+            nama_desa_kelurahan: cols[kelColIdx],
+            jumlah_rw: parseInt(String(cols[rwColIdx]).replace(/[^0-9]/g, ""), 10),
+            tahun: tahunColIdx !== -1 ? parseInt(String(cols[tahunColIdx]).replace(/[^0-9]/g, ""), 10) : 0
+          });
+        }
+        return applyOpenDataJabarRecords(records).bulkItems;
+      }
+
+      // Format sederhana 2 kolom: NamaKelurahan, JumlahRW
+      const simpleItems = [];
+      lines.forEach(line => {
+        const parts = parseCsvLine(line, delimiter).filter(Boolean);
+        if (parts.length < 2) return;
+        const targetName = normalizeKelName(parts[0]);
+        const newRw = parseInt(parts[parts.length - 1].replace(/[^0-9]/g, ""), 10);
+        if (isNaN(newRw) || newRw < 0) return;
+
+        KECAMATAN_DATA.forEach(kec => {
+          kec.kelurahan.forEach(kel => {
+            if (normalizeKelName(kel.name) === targetName) {
+              delete kel.rwNumbers;
+              kel.rw = newRw;
+              simpleItems.push({ kelName: kel.name, rw: newRw });
+            }
+          });
+        });
+      });
+      return simpleItems;
+    }
+
     function initRwEditor() {
       const editKecSelect = document.getElementById("editKecSelect");
       const editKelSelect = document.getElementById("editKelSelect");
       const editRwCountInput = document.getElementById("editRwCountInput");
       const editRwListInput = document.getElementById("editRwListInput");
       const statusEl = document.getElementById("rwEditorStatus");
+      const fileInput = document.getElementById("uploadDatasetFileInput");
+      const bulkTextarea = document.getElementById("bulkCsvInput");
 
       function populateEditorKecs() {
         editKecSelect.innerHTML = KECAMATAN_DATA.map(k => `<option value="${k.id}">${k.name}</option>`).join("");
@@ -1571,6 +1751,17 @@
 
       editKecSelect.addEventListener("change", populateEditorKels);
       editKelSelect.addEventListener("change", syncEditorInputs);
+
+      fileInput.addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          bulkTextarea.value = ev.target.result || "";
+          document.getElementById("applyBulkCsvBtn").click();
+        };
+        reader.readAsText(file);
+      });
 
       document.getElementById("openRwEditorBtn").addEventListener("click", () => {
         document.getElementById("rwEditorPanel").classList.toggle("hidden");
@@ -1619,10 +1810,9 @@
       });
 
       document.getElementById("applyBulkCsvBtn").addEventListener("click", async () => {
-        const rawInput = document.getElementById("bulkCsvInput").value.trim();
+        const rawInput = bulkTextarea.value.trim();
         if (!rawInput) return;
 
-        let updatedCount = 0;
         let bulkItems = [];
 
         if (rawInput.startsWith("{") || rawInput.startsWith("[")) {
@@ -1630,7 +1820,6 @@
             const parsed = JSON.parse(rawInput);
             const records = Array.isArray(parsed) ? parsed : (parsed.data || []);
             const res = applyOpenDataJabarRecords(records);
-            updatedCount = res.updatedCount;
             bulkItems = res.bulkItems;
           } catch (e) {
             statusEl.textContent = "Format JSON tidak valid: " + e.message;
@@ -1638,24 +1827,7 @@
             return;
           }
         } else {
-          rawInput.split(/\r?\n/).forEach(line => {
-            const parts = line.split(/[,;\t]+/).map(s => s.trim()).filter(Boolean);
-            if (parts.length < 2) return;
-            const targetName = parts[0].toLowerCase();
-            const newRw = parseInt(parts[parts.length - 1].replace(/[^0-9]/g, ""), 10);
-            if (isNaN(newRw) || newRw < 0) return;
-
-            KECAMATAN_DATA.forEach(kec => {
-              kec.kelurahan.forEach(kel => {
-                if (kel.name.toLowerCase() === targetName) {
-                  delete kel.rwNumbers;
-                  kel.rw = newRw;
-                  updatedCount++;
-                  bulkItems.push({ kelName: kel.name, rw: newRw });
-                }
-              });
-            });
-          });
+          bulkItems = parseBulkCsvRecords(rawInput);
         }
 
         syncAllRwData();
@@ -1668,7 +1840,7 @@
           await pushCorrectionToSheet({ action: "update_bulk", items: bulkItems });
         }
 
-        statusEl.textContent = `Berhasil memperbarui ${updatedCount} kelurahan/desa ke Master_RW!`;
+        statusEl.textContent = `Berhasil memperbarui ${bulkItems.length} kelurahan/desa ke Master_RW!`;
         statusEl.classList.remove("hidden");
         setTimeout(() => statusEl.classList.add("hidden"), 4500);
       });
@@ -1699,10 +1871,12 @@
     function initSheetConfigModal() {
       const modal = document.getElementById("sheetConfigModal");
       const urlInput = document.getElementById("appsScriptUrlInput");
+      const jabarCustomInput = document.getElementById("jabarApiCustomInput");
       const statusEl = document.getElementById("sheetConfigStatus");
 
       document.getElementById("openSheetConfigBtn").addEventListener("click", () => {
         urlInput.value = getActiveAppsScriptUrl();
+        jabarCustomInput.value = localStorage.getItem("peta_rw_jabar_endpoint") || "";
         modal.classList.remove("hidden");
       });
 
@@ -1713,6 +1887,7 @@
       document.getElementById("saveSheetUrlBtn").addEventListener("click", async () => {
         const val = urlInput.value.trim();
         localStorage.setItem("peta_rw_apps_script_url", val);
+        localStorage.setItem("peta_rw_jabar_endpoint", jabarCustomInput.value.trim());
         statusEl.textContent = "Menghubungkan ke Google Sheets...";
         statusEl.classList.remove("hidden");
         const ok = await fetchFromGoogleSheets("read");
@@ -1722,7 +1897,9 @@
       document.getElementById("syncJabarNowBtn").addEventListener("click", async () => {
         const val = urlInput.value.trim();
         if (val) localStorage.setItem("peta_rw_apps_script_url", val);
-        await syncOpenDataJabarHybrid(statusEl);
+        const customEp = jabarCustomInput.value.trim();
+        localStorage.setItem("peta_rw_jabar_endpoint", customEp);
+        await syncOpenDataJabarHybrid(statusEl, customEp);
       });
 
       document.getElementById("refreshSheetBtn").addEventListener("click", () => {
