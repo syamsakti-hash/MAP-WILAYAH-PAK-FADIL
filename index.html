@@ -220,7 +220,7 @@
       <div class="mt-2.5 px-2.5 py-1.5 rounded-lg bg-slate-800/90 border border-slate-700/80 flex items-center justify-between gap-2 text-[10.5px]">
         <div class="flex items-center gap-1.5 min-w-0">
           <span id="sheetStatusDot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
-          <span id="sheetStatusText" class="text-slate-300 truncate">Sumber: Cadangan Lokal (Siap Koneksi Sheet)</span>
+          <span id="sheetStatusText" class="text-slate-300 truncate">Menghubungkan ke Google Sheets...</span>
         </div>
         <button id="refreshSheetBtn" type="button" class="text-emerald-400 hover:text-emerald-300 font-bold shrink-0 underline">
           Refresh
@@ -486,8 +486,8 @@
             <input type="text" id="appsScriptUrlInput" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs font-mono bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
           <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-[11px] text-slate-600 space-y-1">
-            <div class="font-bold text-slate-800">Tips Deployment Permanen (Google Sites):</div>
-            <p>Untuk pemakaian di Google Sites semua pengguna, tempel juga URL <code class="font-mono text-indigo-700">/exec</code> Anda ke variabel <code class="font-mono text-indigo-700">DEFAULT_APPS_SCRIPT_URL</code> di dalam file <code class="font-mono">index.html</code> sebelum diunggah ke GitHub Pages.</p>
+            <div class="font-bold text-slate-800">Status Deployment Permanen:</div>
+            <p>URL Web App <code class="font-mono text-indigo-700">/exec</code> sudah terpasang di <code class="font-mono text-indigo-700">DEFAULT_APPS_SCRIPT_URL</code> agar otomatis terhubung untuk semua pengunjung Google Sites.</p>
           </div>
           <div class="flex items-center justify-between gap-2 pt-1">
             <button id="syncJabarNowBtn" type="button" class="px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition">
@@ -524,7 +524,7 @@
           <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-[11px] text-emerald-900 space-y-1">
             <div class="font-bold">Langkah Pasang di Google Sites:</div>
             <ol class="list-decimal pl-4 space-y-0.5">
-              <li>Klik tombol <strong>Unduh index.html</strong> di bawah, lalu unggah ke repositori GitHub Pages Anda.</li>
+              <li>Pastikan <code class="font-mono">index.html</code> terbaru sudah tersimpan di repositori GitHub Pages Anda.</li>
               <li>Buka editor <strong>Google Sites</strong> &rarr; klik <strong>Sisipkan (Embed)</strong> &rarr; pilih tab <strong>Sematkan Kode (Embed Code)</strong>.</li>
               <li>Tempel kode <code class="font-mono">&lt;iframe&gt;</code> di atas, klik <strong>Berikutnya</strong> &rarr; <strong>Sisipkan</strong>.</li>
             </ol>
@@ -548,9 +548,9 @@
 
   <script>
     /**
-     * TEMPEL URL WEB APP GOOGLE APPS SCRIPT (/exec) ANDA DI SINI:
+     * URL WEB APP GOOGLE APPS SCRIPT (/exec) SUDAH TERPASANG PERMANEN:
      */
-    const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzLcdIOHXwvANAIG7JxNsn42B_O1C9UKMR1BRIxsd6TSZYdoJiROOAvl8W2sOrw8x2x5Q/exec";
+    const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzLcdIOHXwvANAIG7JxNsn42B_O1C9UKMR1BRIxsd6TSZYdoJiROOAvl8W2s0rw8x2x5Q/exec";
 
     function getActiveAppsScriptUrl() {
       const saved = localStorage.getItem("peta_rw_apps_script_url");
@@ -559,7 +559,7 @@
 
     /**
      * DATASET CADANGAN LOKAL (19 KECAMATAN + 137 KELURAHAN/DESA)
-     * Ditampilkan instan saat halaman dibuka sembari menarik pembaruan dari Google Sheets.
+     * Ditampilkan instan saat halaman dibuka sembari menarik pembaruan live dari Google Sheets.
      */
     let KECAMATAN_DATA = [
       {
@@ -894,6 +894,8 @@
     /**
      * SINKRONISASI LIVE DENGAN GOOGLE APPS SCRIPT (Code.gs)
      */
+    let lastSheetError = "";
+
     function setSheetStatus(type, text) {
       const dot = document.getElementById("sheetStatusDot");
       const label = document.getElementById("sheetStatusText");
@@ -909,6 +911,7 @@
     async function fetchFromGoogleSheets(action = "read") {
       const scriptUrl = getActiveAppsScriptUrl();
       if (!scriptUrl) {
+        lastSheetError = "URL Web App Apps Script belum diisi.";
         setSheetStatus("local", "Sumber: Cadangan Lokal (Klik Koneksi Sheet)");
         return false;
       }
@@ -921,6 +924,7 @@
         const data = await res.json();
 
         if (data && data.status === "success" && Array.isArray(data.kecamatan) && data.kecamatan.length > 0) {
+          lastSheetError = "";
           KECAMATAN_DATA = data.kecamatan;
           syncAllRwData();
           populateAdminDropdowns();
@@ -931,11 +935,13 @@
           setSheetStatus("live", `Live Google Sheets (${data.lastUpdated || "Terhubung"})`);
           return data;
         } else {
-          setSheetStatus("error", data.message || "Format respons Sheet tidak sesuai");
+          lastSheetError = (data && data.message) ? data.message : `Status Sheet: ${data.status || "kosong"}`;
+          setSheetStatus("error", lastSheetError);
           return false;
         }
       } catch (err) {
-        setSheetStatus("error", "Gagal memuat Sheet (pakai cadangan lokal)");
+        lastSheetError = "Gagal terhubung ke Apps Script (" + err.message + ")";
+        setSheetStatus("error", lastSheetError);
         return false;
       }
     }
@@ -1611,7 +1617,7 @@
         statusEl.textContent = "Menghubungkan ke Google Sheets...";
         statusEl.classList.remove("hidden");
         const ok = await fetchFromGoogleSheets("read");
-        statusEl.textContent = ok ? "Berhasil terhubung & data dimuat!" : "URL disimpan (cek kembali izin Web App Anyone).";
+        statusEl.textContent = ok ? "Berhasil terhubung & data Master_RW dimuat!" : (lastSheetError || "Gagal terhubung ke Sheet.");
       });
 
       document.getElementById("syncJabarNowBtn").addEventListener("click", async () => {
@@ -1620,7 +1626,7 @@
         statusEl.textContent = "Menarik pembaruan API Open Data Jabar via Apps Script...";
         statusEl.classList.remove("hidden");
         const res = await fetchFromGoogleSheets("sync_jabar");
-        statusEl.textContent = (res && res.syncMessage) ? res.syncMessage : "Pastikan URL Web App Apps Script sudah diisi.";
+        statusEl.textContent = (res && res.syncMessage) ? res.syncMessage : (lastSheetError || "Terjadi kesalahan sinkronisasi.");
       });
 
       document.getElementById("refreshSheetBtn").addEventListener("click", () => {
@@ -1805,7 +1811,7 @@
       }
     }, true);
 
-    // Inisialisasi Awal & Otomatis Tarik Data Google Sheets jika URL tersedia
+    // Inisialisasi Awal & Otomatis Tarik Data Google Sheets
     initRwEditor();
     initSheetConfigModal();
     initGoogleSitesModal();
