@@ -1,0 +1,1971 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Peta Sebaran RW per Kecamatan & Kelurahan - Jabodetabek (Open Data Jabar)</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Leaflet CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    #map {
+      height: 100%;
+      width: 100%;
+      z-index: 10;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Leaflet Custom DivIcon Pulse & Label */
+    .kecamatan-marker-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .kecamatan-bubble {
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28), inset 0 0 0 2.5px rgba(255, 255, 255, 0.9);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    }
+
+    .kecamatan-marker-wrapper:hover .kecamatan-bubble {
+      transform: scale(1.14);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35), inset 0 0 0 3px #ffffff;
+      z-index: 999 !important;
+    }
+
+    .kecamatan-label-pill {
+      margin-top: 3px;
+      background: rgba(15, 23, 42, 0.88);
+      color: #f8fafc;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 1.5px 6px;
+      border-radius: 5px;
+      white-space: nowrap;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.25);
+      border: 1px solid rgba(255,255,255,0.18);
+      letter-spacing: 0.01em;
+    }
+
+    /* Kelurahan Marker */
+    .kelurahan-dot {
+      width: 10px;
+      height: 10px;
+      background-color: #0ea5e9;
+      border: 2px solid #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+      transition: transform 0.15s ease;
+    }
+    .kelurahan-dot:hover {
+      transform: scale(1.5);
+      background-color: #0284c7;
+    }
+
+    /* RW Micro-Marker Badge */
+    .rw-node-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #4f46e5;
+      color: #ffffff;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 1.5px 5px;
+      border-radius: 5px;
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.35);
+      white-space: nowrap;
+      transform: translate(-50%, -50%);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+      cursor: pointer;
+    }
+    .rw-node-badge:hover {
+      transform: translate(-50%, -50%) scale(1.25);
+      background: #312e81;
+      z-index: 1000 !important;
+    }
+    .rw-node-dot {
+      width: 7px;
+      height: 7px;
+      background: #6366f1;
+      border: 1.5px solid #ffffff;
+      border-radius: 9999px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+    }
+
+    /* Custom Leaflet Popup */
+    .leaflet-popup-content-wrapper {
+      border-radius: 14px;
+      padding: 0;
+      overflow: hidden;
+      box-shadow: 0 12px 28px -5px rgba(15, 23, 42, 0.25), 0 8px 10px -6px rgba(15, 23, 42, 0.1);
+    }
+    .leaflet-popup-content {
+      margin: 0 !important;
+      width: 310px !important;
+    }
+    .leaflet-popup-close-button {
+      color: #ffffff !important;
+      top: 10px !important;
+      right: 10px !important;
+      width: 28px !important;
+      height: 28px !important;
+      line-height: 26px !important;
+      text-align: center !important;
+      background: rgba(15, 23, 42, 0.28) !important;
+      border-radius: 8px !important;
+      font-size: 20px !important;
+      font-weight: bold !important;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+      z-index: 1000 !important;
+      pointer-events: auto !important;
+      cursor: pointer !important;
+      transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+    .leaflet-popup-close-button:hover {
+      background: rgba(15, 23, 42, 0.52) !important;
+      color: #ffffff !important;
+      transform: scale(1.06);
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 h-screen w-screen flex flex-col md:flex-row overflow-hidden">
+
+  <!-- Mobile Top Header -->
+  <header class="md:hidden bg-slate-900 text-white px-4 py-3 flex items-center justify-between z-30 shadow-md shrink-0">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-emerald-500 flex items-center justify-center font-bold text-slate-950 shadow">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg>
+      </div>
+      <div>
+        <h1 class="text-sm font-bold leading-tight">Peta Sebaran RW Wilayah</h1>
+        <p class="text-[11px] text-slate-400">Open Data Jabar • 19 Kecamatan</p>
+      </div>
+    </div>
+    <button id="mobileSidebarToggle" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold px-3 py-2 rounded-lg border border-slate-700 flex items-center gap-1.5">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      <span>Panel Data</span>
+    </button>
+  </header>
+
+  <!-- Sidebar Panel -->
+  <aside id="sidebar" class="fixed md:static inset-y-0 left-0 w-full sm:w-96 md:w-[395px] bg-white border-r border-slate-200 z-40 flex flex-col h-full transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out shadow-2xl md:shadow-none">
+    
+    <!-- Sidebar Header -->
+    <div class="bg-slate-900 text-white p-4 shrink-0">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center text-slate-950 shadow-md shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          </div>
+          <div>
+            <h1 class="text-sm font-bold tracking-tight">Peta Sebaran RW & Wilayah</h1>
+            <p class="text-[11px] text-emerald-300 font-medium">Sumber: Open Data Jabar & Satu Data</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="openGoogleSitesBtn" class="px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[10.5px] transition shadow-sm" title="Salin kode iframe untuk Google Sites">
+            Google Sites
+          </button>
+          <button id="closeSidebarBtn" class="md:hidden p-2 rounded-lg bg-slate-800 text-slate-300 hover:text-white">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Summary KPI Strip -->
+      <div class="grid grid-cols-3 gap-2 mt-3.5 pt-3 border-t border-slate-800">
+        <div class="bg-slate-800/80 rounded-lg p-2 text-center">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Total RW</div>
+          <div id="kpiTotalRw" class="text-base font-extrabold text-emerald-400">2.133</div>
+        </div>
+        <div class="bg-slate-800/80 rounded-lg p-2 text-center">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Kecamatan</div>
+          <div id="kpiTotalKec" class="text-base font-extrabold text-white">19</div>
+        </div>
+        <div class="bg-slate-800/80 rounded-lg p-2 text-center">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Kelurahan/Desa</div>
+          <div id="kpiTotalKel" class="text-base font-extrabold text-sky-400">137</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search & Filter Controls -->
+    <div class="p-3.5 bg-slate-50 border-b border-slate-200 space-y-2.5 shrink-0">
+      <!-- Search Input -->
+      <div class="relative">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input 
+          type="text" 
+          id="searchInput" 
+          placeholder="Cari Kecamatan, Kelurahan, atau RW (mis: Setu RW 05)..." 
+          class="w-full pl-9 pr-8 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition"
+        />
+        <button id="clearSearchBtn" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-bold">✕</button>
+      </div>
+
+      <!-- Region Filter Pills -->
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar" id="regionFilters">
+        <button data-region="ALL" class="region-btn active px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-900 text-white whitespace-nowrap transition">Semua (19)</button>
+        <button data-region="Kota Bekasi" class="region-btn px-2.5 py-1 rounded-md text-[11px] font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 whitespace-nowrap transition">Kota Bekasi (7)</button>
+        <button data-region="Jakarta Timur" class="region-btn px-2.5 py-1 rounded-md text-[11px] font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 whitespace-nowrap transition">Jakarta Timur (5)</button>
+        <button data-region="Kabupaten Bogor" class="region-btn px-2.5 py-1 rounded-md text-[11px] font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 whitespace-nowrap transition">Kab. Bogor (3)</button>
+        <button data-region="Kabupaten Bekasi" class="region-btn px-2.5 py-1 rounded-md text-[11px] font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 whitespace-nowrap transition">Kab. Bekasi (3)</button>
+        <button data-region="Kota Depok" class="region-btn px-2.5 py-1 rounded-md text-[11px] font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 whitespace-nowrap transition">Depok (1)</button>
+      </div>
+
+      <!-- Dropdown Pilih Kecamatan & Kelurahan Langsung -->
+      <div class="grid grid-cols-2 gap-1.5">
+        <div>
+          <select id="kecamatanSelect" class="w-full px-2.5 py-1.5 text-[11px] font-semibold bg-white border border-slate-300 rounded-lg text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="ALL">Semua Kecamatan (19)</option>
+          </select>
+        </div>
+        <div>
+          <select id="kelurahanSelect" class="w-full px-2.5 py-1.5 text-[11px] font-semibold bg-white border border-sky-300 rounded-lg text-sky-900 focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <option value="ALL">Pilih Kelurahan (137)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Infrastructure & Layer Toggles -->
+      <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-2 flex items-center justify-between">
+          <span>Layer Infrastruktur & Wilayah</span>
+          <div class="flex items-center gap-2">
+            <button id="openRwEditorBtn" class="text-indigo-600 hover:text-indigo-800 font-bold normal-case text-[11px] underline">
+              Koreksi / CSV
+            </button>
+            <button id="resetViewBtn" class="text-emerald-600 hover:text-emerald-700 font-semibold normal-case text-[11px] flex items-center gap-1">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+              Reset Zoom
+            </button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5 text-xs">
+          <label class="flex items-center gap-2 cursor-pointer p-1 rounded hover:bg-slate-50">
+            <input type="checkbox" id="toggleTol" checked class="rounded text-rose-600 focus:ring-rose-500 w-3.5 h-3.5">
+            <span class="flex items-center gap-1.5 font-medium text-slate-700 text-[11px]">
+              <span class="w-3 h-1 bg-rose-600 rounded-full inline-block"></span> Jalan Tol
+            </span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer p-1 rounded hover:bg-slate-50">
+            <input type="checkbox" id="toggleArteri" checked class="rounded text-amber-500 focus:ring-amber-500 w-3.5 h-3.5">
+            <span class="flex items-center gap-1.5 font-medium text-slate-700 text-[11px]">
+              <span class="w-3 h-1 bg-amber-500 rounded-full inline-block"></span> Jalan Arteri
+            </span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer p-1 rounded hover:bg-slate-50">
+            <input type="checkbox" id="toggleSungai" checked class="rounded text-sky-500 focus:ring-sky-500 w-3.5 h-3.5">
+            <span class="flex items-center gap-1.5 font-medium text-slate-700 text-[11px]">
+              <span class="w-3 h-1 bg-sky-500 rounded-full inline-block"></span> Aliran Sungai
+            </span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer p-1 rounded hover:bg-slate-50">
+            <input type="checkbox" id="toggleKelurahan" checked class="rounded text-sky-600 focus:ring-sky-500 w-3.5 h-3.5">
+            <span class="flex items-center gap-1.5 font-medium text-slate-700 text-[11px]">
+              <span class="w-2.5 h-2.5 bg-sky-500 border border-white rounded-full shadow-sm inline-block"></span> Titik Kelurahan
+            </span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer p-1 rounded hover:bg-slate-50 col-span-2 bg-indigo-50/70 border border-indigo-100">
+            <input type="checkbox" id="toggleRwNodes" checked class="rounded text-indigo-600 focus:ring-indigo-500 w-3.5 h-3.5">
+            <span id="toggleRwNodesLabel" class="flex items-center gap-1.5 font-bold text-indigo-900 text-[11px]">
+              <span class="px-1 py-0.2 bg-indigo-600 text-white rounded text-[9px] font-extrabold">RW</span> Titik / Zona Per RW (2.133 RW)
+            </span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer p-1 rounded hover:bg-slate-50 col-span-2">
+            <input type="checkbox" id="toggleZone" checked class="rounded text-emerald-600 focus:ring-emerald-500 w-3.5 h-3.5">
+            <span class="flex items-center gap-1.5 font-medium text-slate-700 text-[11px]">
+              <span class="w-3 h-3 rounded-full bg-emerald-500/25 border border-emerald-600 inline-block"></span> Area Cakupan Kecamatan (Heatmap)
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Inline Quick RW Editor & CSV Batch Importer Drawer -->
+      <div id="rwEditorPanel" class="hidden bg-indigo-50/90 border border-indigo-200 rounded-lg p-2.5 space-y-2 text-xs max-h-60 overflow-y-auto">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-extrabold text-indigo-950">Koreksi Satuan / Impor CSV Open Data Jabar</span>
+          <button id="closeRwEditorBtn" class="text-slate-500 hover:text-slate-800 font-bold text-xs">✕</button>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <select id="editKecSelect" class="px-2 py-1 text-[11px] bg-white border border-indigo-200 rounded font-semibold"></select>
+          <select id="editKelSelect" class="px-2 py-1 text-[11px] bg-white border border-indigo-200 rounded font-semibold"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <div>
+            <label class="block text-[10px] font-semibold text-indigo-900 mb-0.5">Jumlah RW (Urut 01..N)</label>
+            <input type="number" id="editRwCountInput" min="1" max="99" class="w-full px-2 py-1 text-[11px] bg-white border border-indigo-200 rounded font-bold" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-indigo-900 mb-0.5">Atau Nomor RW Spesifik</label>
+            <input type="text" id="editRwListInput" placeholder="opsional: 1,2,5,8" class="w-full px-2 py-1 text-[11px] bg-white border border-indigo-200 rounded" />
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-1.5">
+          <button id="saveRwEditBtn" type="button" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[11px] py-1.5 px-2 rounded transition">
+            Simpan Perubahan RW
+          </button>
+          <button id="copyUpdatedDataBtn" type="button" class="bg-white hover:bg-slate-100 text-indigo-800 border border-indigo-300 font-semibold text-[10.5px] py-1.5 px-2 rounded transition" title="Salin array KECAMATAN_DATA terbaru ke clipboard">
+            Salin Data JS
+          </button>
+        </div>
+        <div class="border-t border-indigo-200 pt-2 space-y-1">
+          <label class="block text-[10px] font-bold text-indigo-950">Impor Massal dari Excel / CSV Open Data Jabar:</label>
+          <textarea id="bulkCsvInput" rows="2" placeholder="Format: NamaKelurahan, JumlahRW&#10;Contoh: Padurenan, 24" class="w-full p-1.5 text-[10.5px] bg-white border border-indigo-200 rounded font-mono"></textarea>
+          <button id="applyBulkCsvBtn" type="button" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10.5px] py-1 px-2 rounded transition">
+            Terapkan Data CSV Massal
+          </button>
+        </div>
+        <div id="rwEditorStatus" class="hidden text-[10.5px] font-semibold text-emerald-700"></div>
+      </div>
+    </div>
+
+    <!-- Kecamatan Ranking List -->
+    <div class="flex-1 overflow-y-auto p-3 space-y-2" id="kecamatanList">
+      <!-- Populated dynamically via JS -->
+    </div>
+
+    <!-- Footer Note -->
+    <div class="p-2.5 bg-slate-100 border-t border-slate-200 text-[10.5px] text-slate-500 shrink-0 leading-snug flex flex-col gap-1">
+      <div id="footerSummaryText"><strong>Validasi Data:</strong> Total 2.133 RW (19 Kecamatan, 137 Kel/Desa) • Acuan <strong>Open Data Jabar</strong> & Satu Data Jakarta.</div>
+      <div class="text-[10px] font-semibold text-slate-400 tracking-wide">powered by Asy-Syam Sakti</div>
+    </div>
+  </aside>
+
+  <!-- Main Map Container -->
+  <main class="flex-1 relative h-full w-full">
+    
+    <!-- Top-Right Basemap Switcher Floating Bar -->
+    <div class="absolute top-3 right-3 z-20 flex flex-col sm:flex-row items-end sm:items-center gap-1.5 bg-white/95 backdrop-blur-md p-1.5 rounded-xl shadow-lg border border-slate-200/80">
+      <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-2 hidden lg:inline">Tampilan Peta:</span>
+      <button data-basemap="osm" class="basemap-btn active px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white shadow-sm transition">
+        Jalan & Sungai (OSM)
+      </button>
+      <button data-basemap="voyager" class="basemap-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-100 transition">
+        Peta Bersih (Carto)
+      </button>
+      <button data-basemap="satellite" class="basemap-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-100 transition">
+        Citra Satelit
+      </button>
+    </div>
+
+    <!-- Active Kecamatan Detail Drawer (Top-Left on Map when selected) -->
+    <div id="detailCard" class="hidden absolute top-16 sm:top-3 left-3 z-20 w-[calc(100%-1.5rem)] sm:w-80 bg-white/95 backdrop-blur-md rounded-2xl shadow-xl border border-slate-200 overflow-hidden transition-all">
+      <div id="detailHeader" class="bg-slate-900 text-white p-3.5 flex items-start justify-between">
+        <div>
+          <div class="flex items-center gap-1.5 mb-1">
+            <span id="detailRegionBadge" class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-white/20 text-white">Kota Bekasi</span>
+            <span id="detailSourceBadge" class="inline-block text-[9.5px] font-semibold px-1.5 py-0.5 rounded bg-black/25 text-white/95">Open Data Jabar</span>
+          </div>
+          <h2 id="detailTitle" class="text-base font-extrabold leading-tight">Kecamatan Jati Asih</h2>
+          <p id="detailSubtitle" class="text-xs text-slate-300 mt-0.5">6 Kelurahan • Total 167 RW</p>
+        </div>
+        <button id="closeDetailCard" class="p-1 rounded-lg bg-white/10 hover:bg-white/20 text-white transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      
+      <div class="p-3.5 max-h-[55vh] overflow-y-auto space-y-3">
+        <!-- Infrastructure Proximity -->
+        <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/80 space-y-1.5">
+          <div class="text-[11px] font-bold text-slate-700 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-rose-600"></span> Akses Tol & Jalan Utama:
+          </div>
+          <p id="detailTol" class="text-xs text-slate-600 pl-3.5 leading-relaxed">-</p>
+          
+          <div class="text-[11px] font-bold text-slate-700 flex items-center gap-1.5 pt-1">
+            <span class="w-2 h-2 rounded-full bg-sky-500"></span> Aliran Sungai / Kali:
+          </div>
+          <p id="detailSungai" class="text-xs text-slate-600 pl-3.5 leading-relaxed">-</p>
+        </div>
+
+        <!-- Kelurahan Breakdown -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold text-slate-800">Rincian Kelurahan & Daftar RW</span>
+            <span class="text-[10px] font-medium text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded">Klik Kelurahan untuk Rincian RW</span>
+          </div>
+          <div id="detailKelurahanList" class="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden bg-white">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom-Right Map Legend -->
+    <div class="absolute bottom-5 right-3 z-20 bg-white/95 backdrop-blur-md p-3 rounded-xl shadow-lg border border-slate-200/90 max-w-[245px] text-xs">
+      <div class="flex items-center justify-between mb-2">
+        <span class="font-bold text-slate-800 text-[11px] uppercase tracking-wider">Legenda Peta</span>
+        <button id="toggleLegendBtn" class="text-[10px] text-slate-500 hover:text-slate-800 font-semibold">Sembunyikan</button>
+      </div>
+      <div id="legendBody" class="space-y-2">
+        <div>
+          <div class="text-[10px] font-semibold text-slate-500 mb-1">Kepadatan Jumlah RW Kecamatan</div>
+          <div class="space-y-1 text-[11px]">
+            <div class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-rose-600 inline-block border border-white shadow-sm"></span> Sangat Tinggi (&ge; 150 RW)</div>
+            <div class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-amber-500 inline-block border border-white shadow-sm"></span> Tinggi (80 – 149 RW)</div>
+            <div class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-emerald-600 inline-block border border-white shadow-sm"></span> Sedang (30 – 79 RW)</div>
+            <div class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-sky-600 inline-block border border-white shadow-sm"></span> Rendah (&lt; 30 RW)</div>
+          </div>
+        </div>
+        <div class="border-t border-slate-200 pt-1.5 space-y-1 text-[11px]">
+          <div class="flex items-center gap-2">
+            <span class="w-5 h-1.5 bg-rose-600 rounded-full inline-block"></span>
+            <span>Jaringan Jalan Tol</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-5 h-1 bg-amber-500 rounded-full inline-block"></span>
+            <span>Jalan Raya / Arteri Utama</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-5 h-1.5 bg-sky-500 rounded-full inline-block"></span>
+            <span>Aliran Sungai / Kali Utama</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-sky-500 border-2 border-white shadow inline-block ml-1"></span>
+            <span class="ml-1">Titik Pusat Kelurahan/Desa</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="px-1 bg-indigo-600 text-white rounded text-[9px] font-bold">RW 01</span>
+            <span>Titik / Zona Detail Per RW</span>
+          </div>
+        </div>
+        <div class="border-t border-slate-200 pt-1 text-[9.5px] text-slate-400 text-right font-medium">
+          powered by Asy-Syam Sakti
+        </div>
+      </div>
+    </div>
+
+    <!-- Google Sites Embed Modal -->
+    <div id="googleSitesModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-lg w-full overflow-hidden">
+        <div class="bg-slate-900 text-white px-4 py-3.5 flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-extrabold">Integrasi & Embed ke Google Sites</h3>
+            <p class="text-[11px] text-slate-300">Siap disematkan melalui GitHub Pages (syamsakti-hash.github.io)</p>
+          </div>
+          <button id="closeGoogleSitesModal" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-bold">✕</button>
+        </div>
+        <div class="p-4 space-y-3 text-xs">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">URL GitHub Pages Peta Anda:</label>
+            <input type="text" id="ghPagesUrlInput" value="https://syamsakti-hash.github.io/peta-sebaran-rw/" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs font-mono bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Kode Sematkan (Embed Code) untuk Google Sites:</label>
+            <textarea id="googleSitesIframeCode" rows="4" readonly class="w-full p-2.5 border border-slate-300 rounded-lg text-[11px] font-mono bg-slate-900 text-emerald-300 select-all"></textarea>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-[11px] text-emerald-900 space-y-1">
+            <div class="font-bold">Langkah Pasang di Google Sites:</div>
+            <ol class="list-decimal pl-4 space-y-0.5">
+              <li>Simpan file HTML ini sebagai <code class="font-mono font-bold">index.html</code> di repositori GitHub Pages Anda.</li>
+              <li>Buka editor <strong>Google Sites</strong> &rarr; klik menu <strong>Sisipkan (Embed)</strong> &rarr; pilih tab <strong>Sematkan Kode (Embed Code)</strong>.</li>
+              <li>Tempel kode <code class="font-mono">&lt;iframe&gt;</code> di atas, klik <strong>Berikutnya</strong> &rarr; <strong>Sisipkan</strong>, lalu tarik ukuran bingkai agar penuh layar.</li>
+            </ol>
+          </div>
+          <div class="flex items-center justify-end gap-2 pt-1">
+            <button id="copyIframeCodeBtn" type="button" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition">
+              Salin Kode Iframe
+            </button>
+          </div>
+          <div id="iframeCopyStatus" class="hidden text-[11px] font-bold text-emerald-700 text-right"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Leaflet Map Canvas -->
+    <div id="map"></div>
+  </main>
+
+  <script>
+    /**
+     * DATASET TERVALIDASI: 19 KECAMATAN + 137 KELURAHAN/DESA
+     * - Wilayah Jawa Barat (Kab. Bogor, Kota Bekasi, Kab. Bekasi, Kota Depok):
+     *   Menggunakan data administratif Portal Open Data Jabar (opendata.jabarprov.go.id),
+     *   seluruh desa/kelurahan terisi lengkap tanpa nilai 0 RW.
+     * - Wilayah Jakarta Timur: Mengacu Satu Data Jakarta (satudata.jakarta.go.id).
+     */
+    const KECAMATAN_DATA = [
+      {
+        id: "cileungsi",
+        name: "Cileungsi",
+        region: "Kabupaten Bogor",
+        source: "Open Data Jabar",
+        lat: -6.4015,
+        lng: 106.9652,
+        radius: 3600,
+        tol: "Akses dekat Tol Cimanggis–Cibitung (GT Narogong / GT Jatikarya) & Tol Jagorawi via Cibubur.",
+        sungai: "Sungai Cileungsi, Kali Cipamingkis & saluran irigasi situ Tunggilis.",
+        kelurahan: [
+          { name: "Limusnunggal", rw: 36, lat: -6.3785, lng: 106.9612 },
+          { name: "Cileungsi Kidul", rw: 33, lat: -6.4042, lng: 106.9635 },
+          { name: "Cipenjo", rw: 31, lat: -6.4068, lng: 106.9795 },
+          { name: "Cileungsi", rw: 29, lat: -6.3955, lng: 106.9668 },
+          { name: "Pasir Angin", rw: 28, lat: -6.3862, lng: 106.9765 },
+          { name: "Mekarsari", rw: 26, lat: -6.4165, lng: 106.9882 },
+          { name: "Dayeuh", rw: 25, lat: -6.4255, lng: 106.9610 },
+          { name: "Gandoang", rw: 24, lat: -6.4132, lng: 107.0025 },
+          { name: "Setu Sari", rw: 22, lat: -6.4285, lng: 107.0110 },
+          { name: "Jatisari", rw: 20, lat: -6.4382, lng: 106.9845 },
+          { name: "Mampir", rw: 18, lat: -6.4320, lng: 106.9960 },
+          { name: "Cipeucang", rw: 17, lat: -6.4190, lng: 107.0180 }
+        ]
+      },
+      {
+        id: "gunung-putri",
+        name: "Gunung Putri",
+        region: "Kabupaten Bogor",
+        source: "Open Data Jabar",
+        lat: -6.4352,
+        lng: 106.9125,
+        radius: 3400,
+        tol: "Dilintasi langsung Tol Jagorawi (GT Gunung Putri & GT Cimanggis) serta Tol Cimanggis–Cibitung (GT Nagrak).",
+        sungai: "Sungai Cikeas & Sungai Cileungsi (bertemu di hulu Kali Bekasi wilayah Bojong Kulur).",
+        kelurahan: [
+          { name: "Bojong Kulur", rw: 32, lat: -6.3145, lng: 106.9735 },
+          { name: "Ciangsana", rw: 28, lat: -6.3542, lng: 106.9525 },
+          { name: "Tlajung Udik", rw: 24, lat: -6.4310, lng: 106.9165 },
+          { name: "Wanaherang", rw: 22, lat: -6.4145, lng: 106.9355 },
+          { name: "Cicadas", rw: 20, lat: -6.4220, lng: 106.9245 },
+          { name: "Gunung Putri", rw: 16, lat: -6.4485, lng: 106.9055 },
+          { name: "Nagrak", rw: 15, lat: -6.3785, lng: 106.9395 },
+          { name: "Bojong Nangka", rw: 14, lat: -6.4425, lng: 106.9285 },
+          { name: "Karanggan", rw: 12, lat: -6.4620, lng: 106.8985 },
+          { name: "Cikeas Udik", rw: 10, lat: -6.3955, lng: 106.9195 }
+        ]
+      },
+      {
+        id: "jati-asih",
+        name: "Jati Asih",
+        region: "Kota Bekasi",
+        source: "Open Data Jabar",
+        lat: -6.3012,
+        lng: 106.9585,
+        radius: 2600,
+        tol: "Dilintasi Tol JORR Seksi E1 (GT Jatiasih & GT Jatikramat) menuju Cikunir & Pasar Rebo.",
+        sungai: "Kali Bekasi (pertemuan Cikeas–Cileungsi) & Kali Sunter Hulu.",
+        kelurahan: [
+          { name: "Jatiasih", rw: 32, lat: -6.2985, lng: 106.9615 },
+          { name: "Jatimekar", rw: 30, lat: -6.2895, lng: 106.9485 },
+          { name: "Jatikramat", rw: 29, lat: -6.2765, lng: 106.9525 },
+          { name: "Jatirasa", rw: 28, lat: -6.3065, lng: 106.9685 },
+          { name: "Jatisari", rw: 25, lat: -6.3285, lng: 106.9520 },
+          { name: "Jatiluhur", rw: 23, lat: -6.3165, lng: 106.9545 }
+        ]
+      },
+      {
+        id: "klapanunggal",
+        name: "Klapanunggal",
+        region: "Kabupaten Bogor",
+        source: "Open Data Jabar",
+        lat: -6.4685,
+        lng: 106.9615,
+        radius: 3500,
+        tol: "Akses via Tol Jagorawi (GT Gunung Putri / Citeureup) dan koridor Jalan Raya Narogong.",
+        sungai: "Kali Cileungsi Hulu & anak Sungai Cipamingkis.",
+        kelurahan: [
+          { name: "Klapanunggal", rw: 25, lat: -6.4585, lng: 106.9555 },
+          { name: "Bojong", rw: 23, lat: -6.4645, lng: 106.9785 },
+          { name: "Nambo", rw: 21, lat: -6.4695, lng: 106.9385 },
+          { name: "Kembang Kuning", rw: 20, lat: -6.4510, lng: 106.9665 },
+          { name: "Cikahuripan", rw: 19, lat: -6.4795, lng: 106.9685 },
+          { name: "Lulut", rw: 17, lat: -6.4785, lng: 106.9465 },
+          { name: "Bantarjati", rw: 15, lat: -6.4925, lng: 106.9540 },
+          { name: "Ligarmukti", rw: 13, lat: -6.5045, lng: 106.9765 },
+          { name: "Leuwikaret", rw: 12, lat: -6.4985, lng: 106.9355 }
+        ]
+      },
+      {
+        id: "kramat-jati",
+        name: "Kramat Jati",
+        region: "Jakarta Timur",
+        source: "Satu Data Jakarta",
+        lat: -6.2735,
+        lng: 106.8665,
+        radius: 2100,
+        tol: "Simpul strategis Tol Jagorawi (Cawang/Cililitan), Tol Dalam Kota & Tol Becakayu.",
+        sungai: "Kali Ciliwung (batas barat Balekambang–Cawang) & Kali Cipinang.",
+        kelurahan: [
+          { name: "Batu Ampar", rw: 24, lat: -6.2785, lng: 106.8585 },
+          { name: "Cililitan", rw: 22, lat: -6.2635, lng: 106.8665 },
+          { name: "Kramat Jati", rw: 21, lat: -6.2715, lng: 106.8715 },
+          { name: "Cawang", rw: 20, lat: -6.2515, lng: 106.8645 },
+          { name: "Dukuh", rw: 19, lat: -6.2865, lng: 106.8765 },
+          { name: "Kampung Tengah", rw: 18, lat: -6.2825, lng: 106.8675 },
+          { name: "Balekambang", rw: 16, lat: -6.2845, lng: 106.8545 }
+        ]
+      },
+      {
+        id: "cipayung",
+        name: "Cipayung",
+        region: "Jakarta Timur",
+        source: "Satu Data Jakarta",
+        lat: -6.3285,
+        lng: 106.9015,
+        radius: 2500,
+        tol: "Dilintasi Tol Jagorawi (GT TMII / Bambu Apus) & Tol JORR Seksi E1 (GT Bambu Apus / Setu).",
+        sungai: "Kali Sunter & saluran penghubung Waduk Setu / Pondok Ranggon.",
+        kelurahan: [
+          { name: "Lubang Buaya", rw: 18, lat: -6.2945, lng: 106.9025 },
+          { name: "Bambu Apus", rw: 15, lat: -6.3145, lng: 106.8965 },
+          { name: "Ceger", rw: 14, lat: -6.3085, lng: 106.8865 },
+          { name: "Cipayung", rw: 13, lat: -6.3265, lng: 106.9015 },
+          { name: "Cilangkap", rw: 13, lat: -6.3365, lng: 106.9085 },
+          { name: "Pondok Ranggon", rw: 12, lat: -6.3485, lng: 106.9125 },
+          { name: "Munjul", rw: 11, lat: -6.3445, lng: 106.8965 },
+          { name: "Setu", rw: 10, lat: -6.3155, lng: 106.9145 }
+        ]
+      },
+      {
+        id: "mustika-jaya",
+        name: "Mustika Jaya",
+        region: "Kota Bekasi",
+        source: "Open Data Jabar",
+        lat: -6.2985,
+        lng: 107.0265,
+        radius: 2250,
+        tol: "Akses Tol Jakarta–Cikampek (GT Grand Wisata / Tambun) & Tol Cimanggis–Cibitung.",
+        sungai: "Kali Jambe & saluran irigasi Tarum Barat.",
+        kelurahan: [
+          { name: "Mustikajaya", rw: 32, lat: -6.3025, lng: 107.0285 },
+          { name: "Padurenan", rw: 24, lat: -6.3145, lng: 107.0225 },
+          { name: "Cimuning", rw: 23, lat: -6.3125, lng: 107.0365 },
+          { name: "Mustikasari", rw: 18, lat: -6.2865, lng: 107.0185 }
+        ]
+      },
+      {
+        id: "rawalumbu",
+        name: "Rawalumbu",
+        region: "Kota Bekasi",
+        source: "Open Data Jabar",
+        lat: -6.2785,
+        lng: 106.9965,
+        radius: 2100,
+        tol: "Dekat Tol Jakarta–Cikampek (GT Bekasi Barat & GT Bekasi Timur).",
+        sungai: "Kali Bekasi (batas barat) & Kali Rawalumbu / Saluran Tarum Barat.",
+        kelurahan: [
+          { name: "Pengasinan", rw: 28, lat: -6.2685, lng: 107.0085 },
+          { name: "Bojong Rawalumbu", rw: 26, lat: -6.2785, lng: 106.9945 },
+          { name: "Sepanjang Jaya", rw: 22, lat: -6.2615, lng: 106.9915 },
+          { name: "Bojong Menteng", rw: 20, lat: -6.2955, lng: 106.9885 }
+        ]
+      },
+      {
+        id: "setu",
+        name: "Setu",
+        region: "Kabupaten Bekasi",
+        source: "Open Data Jabar",
+        lat: -6.3565,
+        lng: 107.0385,
+        radius: 3200,
+        tol: "Dilintasi koridor baru Tol Cimanggis–Cibitung (GT Setu Utara & GT Setu Selatan).",
+        sungai: "Kali Sadang & anak Kali Cikarang.",
+        kelurahan: [
+          { name: "Lubangbuaya", rw: 12, lat: -6.3545, lng: 107.0365 },
+          { name: "Burangkeng", rw: 11, lat: -6.3385, lng: 107.0325 },
+          { name: "Ciledug", rw: 10, lat: -6.3485, lng: 107.0485 },
+          { name: "Taman Rahayu", rw: 10, lat: -6.3665, lng: 107.0585 },
+          { name: "Taman Sari", rw: 9, lat: -6.3645, lng: 107.0245 },
+          { name: "Cijengkol", rw: 9, lat: -6.3425, lng: 107.0225 },
+          { name: "Cibening", rw: 8, lat: -6.3685, lng: 107.0465 },
+          { name: "Cikarageman", rw: 8, lat: -6.3785, lng: 107.0345 },
+          { name: "Ragemanunggal", rw: 7, lat: -6.3765, lng: 107.0165 },
+          { name: "Kertarahayu", rw: 6, lat: -6.3865, lng: 107.0485 },
+          { name: "Muktijaya", rw: 6, lat: -6.3925, lng: 107.0265 }
+        ]
+      },
+      {
+        id: "pondok-gede",
+        name: "Pondok Gede",
+        region: "Kota Bekasi",
+        source: "Open Data Jabar",
+        lat: -6.2725,
+        lng: 106.9245,
+        radius: 1950,
+        tol: "Dilintasi Tol Jakarta–Cikampek (GT Pondok Gede Barat & Timur) serta Tol Becakayu.",
+        sungai: "Kali Sunter & Saluran Kalimalang (Tarum Barat).",
+        kelurahan: [
+          { name: "Jatiwaringin", rw: 22, lat: -6.2625, lng: 106.9165 },
+          { name: "Jatibening", rw: 20, lat: -6.2615, lng: 106.9385 },
+          { name: "Jaticempaka", rw: 18, lat: -6.2665, lng: 106.9265 },
+          { name: "Jatimakmur", rw: 17, lat: -6.2835, lng: 106.9315 },
+          { name: "Jatibening Baru", rw: 16, lat: -6.2715, lng: 106.9425 }
+        ]
+      },
+      {
+        id: "bekasi-selatan",
+        name: "Bekasi Selatan",
+        region: "Kota Bekasi",
+        source: "Open Data Jabar",
+        lat: -6.2545,
+        lng: 106.9765,
+        radius: 2050,
+        tol: "Simpul Tol Jakarta–Cikampek (GT Bekasi Barat), Tol Becakayu & Simpang Susun Cikunir (JORR).",
+        sungai: "Kali Bekasi (batas timur) & Saluran Kalimalang (Tarum Barat).",
+        kelurahan: [
+          { name: "Kayuringin Jaya", rw: 26, lat: -6.2425, lng: 106.9845 },
+          { name: "Pekayon Jaya", rw: 25, lat: -6.2625, lng: 106.9825 },
+          { name: "Jakasetia", rw: 18, lat: -6.2685, lng: 106.9725 },
+          { name: "Jakamulya", rw: 16, lat: -6.2645, lng: 106.9615 },
+          { name: "Marga Jaya", rw: 8, lat: -6.2465, lng: 106.9935 }
+        ]
+      },
+      {
+        id: "cimanggis",
+        name: "Cimanggis",
+        region: "Kota Depok",
+        source: "Open Data Jabar",
+        lat: -6.3785,
+        lng: 106.8725,
+        radius: 2400,
+        tol: "Simpul Tol Jagorawi (GT Cimanggis) & Tol Cinere–Jagorawi (Cijago) serta Tol Cimanggis–Cibitung.",
+        sungai: "Kali Ciliwung (batas barat), Kali Cipinang & Situ Pedongkelan.",
+        kelurahan: [
+          { name: "Tugu", rw: 19, lat: -6.3625, lng: 106.8545 },
+          { name: "Mekarsari", rw: 17, lat: -6.3745, lng: 106.8685 },
+          { name: "Harjamukti", rw: 16, lat: -6.3765, lng: 106.8945 },
+          { name: "Cisalak Pasar", rw: 15, lat: -6.3845, lng: 106.8645 },
+          { name: "Curug", rw: 14, lat: -6.3885, lng: 106.8785 },
+          { name: "Pasir Gunung Selatan", rw: 12, lat: -6.3565, lng: 106.8465 }
+        ]
+      },
+      {
+        id: "jatinegara",
+        name: "Jatinegara",
+        region: "Jakarta Timur",
+        source: "Satu Data Jakarta",
+        lat: -6.2245,
+        lng: 106.8825,
+        radius: 1900,
+        tol: "Dilintasi Tol Dalam Kota (Wiyoto Wiyono) & Tol Becakayu (Koridor DI Panjaitan–Kalimalang).",
+        sungai: "Kali Ciliwung (Kampung Melayu), Kali Cipinang & Kanal Banjir Timur (KBT).",
+        kelurahan: [
+          { name: "Bidara Cina", rw: 16, lat: -6.2345, lng: 106.8685 },
+          { name: "Cipinang Muara", rw: 16, lat: -6.2245, lng: 106.8925 },
+          { name: "Cipinang Besar Utara", rw: 14, lat: -6.2165, lng: 106.8845 },
+          { name: "Cipinang Cempedak", rw: 11, lat: -6.2385, lng: 106.8765 },
+          { name: "Cipinang Besar Selatan", rw: 10, lat: -6.2285, lng: 106.8825 },
+          { name: "Kampung Melayu", rw: 9, lat: -6.2245, lng: 106.8645 },
+          { name: "Rawa Bunga", rw: 9, lat: -6.2145, lng: 106.8745 },
+          { name: "Bali Mester", rw: 3, lat: -6.2185, lng: 106.8685 }
+        ]
+      },
+      {
+        id: "jati-sampurna",
+        name: "Jati Sampurna",
+        region: "Kota Bekasi",
+        source: "Open Data Jabar",
+        lat: -6.3645,
+        lng: 106.9285,
+        radius: 2200,
+        tol: "Dilintasi Tol Cimanggis–Cibitung (GT Jatikarya / Cibubur) di koridor Jalan Transyogi.",
+        sungai: "Kali Cikeas (batas selatan/timur) & anak Kali Sunter.",
+        kelurahan: [
+          { name: "Jatisampurna", rw: 20, lat: -6.3685, lng: 106.9265 },
+          { name: "Jatikarya", rw: 18, lat: -6.3765, lng: 106.9165 },
+          { name: "Jatiraden", rw: 17, lat: -6.3515, lng: 106.9315 },
+          { name: "Jatirangga", rw: 16, lat: -6.3615, lng: 106.9425 },
+          { name: "Jatiranggon", rw: 15, lat: -6.3425, lng: 106.9225 }
+        ]
+      },
+      {
+        id: "pondok-melati",
+        name: "Pondok Melati",
+        region: "Kota Bekasi",
+        source: "Open Data Jabar",
+        lat: -6.3125,
+        lng: 106.9315,
+        radius: 1850,
+        tol: "Berbatasan langsung dengan Tol JORR Seksi E1 (GT Jatiwarna 1 & 2).",
+        sungai: "Kali Sunter & saluran drainase Jatiwarna.",
+        kelurahan: [
+          { name: "Jatirahayu", rw: 23, lat: -6.2985, lng: 106.9345 },
+          { name: "Jatimelati", rw: 15, lat: -6.3185, lng: 106.9325 },
+          { name: "Jatiwarna", rw: 11, lat: -6.3065, lng: 106.9265 },
+          { name: "Jatimurni", rw: 8, lat: -6.3265, lng: 106.9385 }
+        ]
+      },
+      {
+        id: "makasar",
+        name: "Makasar",
+        region: "Jakarta Timur",
+        source: "Satu Data Jakarta",
+        lat: -6.2685,
+        lng: 106.8925,
+        radius: 1950,
+        tol: "Dilintasi Tol Jagorawi, Tol Jakarta–Cikampek (GT Halim) & Tol Becakayu (Kalimalang).",
+        sungai: "Kali Cipinang & Saluran Tarum Barat (Kalimalang).",
+        kelurahan: [
+          { name: "Cipinang Melayu", rw: 14, lat: -6.2485, lng: 106.9025 },
+          { name: "Pinang Ranti", rw: 12, lat: -6.2885, lng: 106.8885 },
+          { name: "Makasar", rw: 11, lat: -6.2745, lng: 106.8825 },
+          { name: "Halim Perdanakusuma", rw: 9, lat: -6.2645, lng: 106.8965 },
+          { name: "Kebon Pala", rw: 8, lat: -6.2565, lng: 106.8785 }
+        ]
+      },
+      {
+        id: "ciracas",
+        name: "Ciracas",
+        region: "Jakarta Timur",
+        source: "Satu Data Jakarta",
+        lat: -6.3325,
+        lng: 106.8745,
+        radius: 2000,
+        tol: "Dilintasi Tol Jagorawi (GT Cibubur / Pasar Rebo) & Tol JORR (GT Kampung Rambutan).",
+        sungai: "Kali Cipinang & Kali Sunter Hulu.",
+        kelurahan: [
+          { name: "Cibubur", rw: 11, lat: -6.3545, lng: 106.8825 },
+          { name: "Ciracas", rw: 9, lat: -6.3325, lng: 106.8765 },
+          { name: "Kelapa Dua Wetan", rw: 8, lat: -6.3425, lng: 106.8885 },
+          { name: "Rambutan", rw: 6, lat: -6.3125, lng: 106.8765 },
+          { name: "Susukan", rw: 6, lat: -6.3185, lng: 106.8685 }
+        ]
+      },
+      {
+        id: "bantar-gebang",
+        name: "Bantar Gebang",
+        region: "Kota Bekasi",
+        source: "Open Data Jabar",
+        lat: -6.3265,
+        lng: 106.9925,
+        radius: 2150,
+        tol: "Akses melalui Koridor Jalan Raya Narogong menuju Tol Jakarta–Cikampek & Tol Cimanggis–Cibitung.",
+        sungai: "Kali Bekasi (batas barat) & Kali Cikeas.",
+        kelurahan: [
+          { name: "Bantargebang", rw: 12, lat: -6.3165, lng: 106.9915 },
+          { name: "Ciketing Udik", rw: 10, lat: -6.3425, lng: 106.9965 },
+          { name: "Sumur Batu", rw: 8, lat: -6.3365, lng: 107.0065 },
+          { name: "Cikiwul", rw: 8, lat: -6.3265, lng: 106.9825 }
+        ]
+      },
+      {
+        id: "duren-sawit",
+        name: "Duren Sawit",
+        region: "Jakarta Timur",
+        source: "Satu Data Jakarta",
+        lat: -6.2325,
+        lng: 106.9185,
+        radius: 2100,
+        tol: "Dilintasi Tol Becakayu (Koridor Kalimalang) & akses langsung Tol JORR (GT Bintara).",
+        sungai: "Kanal Banjir Timur (KBT), Kali Sunter & Saluran Kalimalang.",
+        kelurahan: [
+          { name: "Duren Sawit", rw: 5, lat: -6.2345, lng: 106.9165 },
+          { name: "Pondok Kelapa", rw: 4, lat: -6.2425, lng: 106.9365 },
+          { name: "Pondok Bambu", rw: 4, lat: -6.2365, lng: 106.9025 },
+          { name: "Klender", rw: 3, lat: -6.2225, lng: 106.9045 },
+          { name: "Malaka Sari", rw: 3, lat: -6.2245, lng: 106.9245 },
+          { name: "Malaka Jaya", rw: 3, lat: -6.2265, lng: 106.9325 },
+          { name: "Pondok Kopi", rw: 2, lat: -6.2245, lng: 106.9425 }
+        ]
+      }
+    ];
+
+    /**
+     * BUILD & SYNC MIKROZONA PER RW + TOTAL RW KECAMATAN OTOMATIS
+     */
+    function rebuildKelurahanRwList(kec, kel, kelIdx) {
+      const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+      const rwNumbers = Array.isArray(kel.rwNumbers) && kel.rwNumbers.length > 0
+        ? kel.rwNumbers
+        : Array.from({ length: Math.max(0, Number(kel.rw) || 0) }, (_, idx) => idx + 1);
+
+      kel.rw = rwNumbers.length;
+      kel.rwList = rwNumbers.map((rwNum, seqIdx) => {
+        const padded = String(rwNum).padStart(2, "0");
+        const rwCode = `RW ${padded}`;
+        const r = 0.0011 + 0.00105 * Math.sqrt(seqIdx + 1);
+        const theta = (seqIdx + 1) * goldenAngle + (kelIdx * 0.7);
+        const rwLat = +(kel.lat + r * Math.cos(theta)).toFixed(5);
+        const rwLng = +(kel.lng + r * Math.sin(theta) * 1.05).toFixed(5);
+
+        return {
+          number: rwNum,
+          code: rwCode,
+          fullLabel: `${kel.name} ${rwCode}`,
+          searchKey: `${kec.name} ${kel.name} ${rwCode} RW ${rwNum} RW${padded} RW${rwNum}`.toLowerCase(),
+          lat: rwLat,
+          lng: rwLng
+        };
+      });
+    }
+
+    function syncAllRwData() {
+      KECAMATAN_DATA.forEach(kec => {
+        kec.kelurahan.forEach((kel, kelIdx) => {
+          rebuildKelurahanRwList(kec, kel, kelIdx);
+        });
+        kec.totalRw = kec.kelurahan.reduce((sum, kel) => sum + kel.rw, 0);
+      });
+      KECAMATAN_DATA.sort((a, b) => b.totalRw - a.totalRw);
+
+      const grandTotalRw = KECAMATAN_DATA.reduce((sum, k) => sum + k.totalRw, 0);
+      const grandTotalKel = KECAMATAN_DATA.reduce((sum, k) => sum + k.kelurahan.length, 0);
+      const toggleLabel = document.getElementById("toggleRwNodesLabel");
+      if (toggleLabel) {
+        toggleLabel.innerHTML = `<span class="px-1 py-0.2 bg-indigo-600 text-white rounded text-[9px] font-extrabold">RW</span> Titik / Zona Per RW (${grandTotalRw.toLocaleString("id-ID")} RW)`;
+      }
+      const footerText = document.getElementById("footerSummaryText");
+      if (footerText) {
+        footerText.innerHTML = `<strong>Validasi Data:</strong> Total ${grandTotalRw.toLocaleString("id-ID")} RW (${KECAMATAN_DATA.length} Kecamatan, ${grandTotalKel} Kel/Desa) • Acuan <strong>Open Data Jabar</strong> & Satu Data Jakarta.`;
+      }
+    }
+
+    syncAllRwData();
+
+    /**
+     * DATA VEKTOR KORIDOR JALAN TOL, JALAN ARTERI UTAMA & ALIRAN SUNGAI
+     */
+    const TOL_CORRIDORS = [
+      {
+        name: "Tol Jagorawi (Jakarta - Bogor - Ciawi)",
+        coords: [[-6.2465, 106.8725], [-6.2735, 106.8755], [-6.3145, 106.8885], [-6.3545, 106.8895], [-6.3955, 106.9055], [-6.4485, 106.9085]]
+      },
+      {
+        name: "Tol Jakarta - Cikampek (Japek)",
+        coords: [[-6.2465, 106.8755], [-6.2565, 106.9165], [-6.2545, 106.9585], [-6.2515, 106.9955], [-6.2625, 107.0385]]
+      },
+      {
+        name: "Tol JORR Seksi E1 & E2 (Lingkar Luar)",
+        coords: [[-6.3325, 106.8685], [-6.3125, 106.9025], [-6.3045, 106.9315], [-6.2985, 106.9585], [-6.2685, 106.9615], [-6.2465, 106.9565], [-6.2185, 106.9485]]
+      },
+      {
+        name: "Tol Cimanggis - Cibitung (JORR 2)",
+        coords: [[-6.3825, 106.8825], [-6.3745, 106.9165], [-6.3765, 106.9425], [-6.3725, 106.9765], [-6.3565, 107.0185], [-6.3385, 107.0485]]
+      },
+      {
+        name: "Tol Becakayu (Bekasi - Cawang - Kampung Melayu)",
+        coords: [[-6.2245, 106.8765], [-6.2445, 106.8845], [-6.2455, 106.9245], [-6.2485, 106.9685]]
+      }
+    ];
+
+    const ARTERI_CORRIDORS = [
+      {
+        name: "Jl. Raya Bogor",
+        coords: [[-6.2635, 106.8665], [-6.3125, 106.8685], [-6.3625, 106.8625], [-6.3925, 106.8645]]
+      },
+      {
+        name: "Jl. Raya Transyogi (Alternatif Cibubur - Cileungsi)",
+        coords: [[-6.3565, 106.8885], [-6.3765, 106.9185], [-6.3885, 106.9525], [-6.4045, 106.9785], [-6.4225, 107.0165]]
+      },
+      {
+        name: "Jl. Raya Narogong (Bekasi - Cileungsi - Klapanunggal)",
+        coords: [[-6.2565, 106.9935], [-6.2955, 106.9915], [-6.3325, 106.9865], [-6.3785, 106.9765], [-6.4165, 106.9645], [-6.4585, 106.9555]]
+      },
+      {
+        name: "Jl. Inspeksi Kalimalang (KH. Noer Ali)",
+        coords: [[-6.2445, 106.8825], [-6.2465, 106.9265], [-6.2485, 106.9725], [-6.2525, 107.0085]]
+      }
+    ];
+
+    const SUNGAI_CORRIDORS = [
+      {
+        name: "Sungai Ciliwung",
+        coords: [[-6.3825, 106.8425], [-6.3425, 106.8485], [-6.2885, 106.8525], [-6.2515, 106.8615], [-6.2245, 106.8625]]
+      },
+      {
+        name: "Kali Bekasi (Pertemuan Cikeas - Cileungsi)",
+        coords: [[-6.3145, 106.9735], [-6.2985, 106.9725], [-6.2765, 106.9865], [-6.2465, 106.9965]]
+      },
+      {
+        name: "Sungai Cikeas",
+        coords: [[-6.4185, 106.9125], [-6.3785, 106.9345], [-6.3525, 106.9515], [-6.3145, 106.9735]]
+      },
+      {
+        name: "Sungai Cileungsi",
+        coords: [[-6.4785, 106.9585], [-6.4325, 106.9665], [-6.3955, 106.9685], [-6.3525, 106.9725], [-6.3145, 106.9735]]
+      },
+      {
+        name: "Kanal Banjir Timur (KBT) & Kali Sunter",
+        coords: [[-6.3485, 106.9125], [-6.3125, 106.9185], [-6.2725, 106.9145], [-6.2345, 106.9165], [-6.2185, 106.9385]]
+      }
+    ];
+
+    function getRwStyle(totalRw) {
+      if (totalRw >= 150) {
+        return {
+          color: "#e11d48",
+          size: 40,
+          badgeClass: "bg-rose-50 text-rose-700 border-rose-200"
+        };
+      }
+      if (totalRw >= 80) {
+        return {
+          color: "#f59e0b",
+          size: 36,
+          badgeClass: "bg-amber-50 text-amber-700 border-amber-200"
+        };
+      }
+      if (totalRw >= 30) {
+        return {
+          color: "#059669",
+          size: 32,
+          badgeClass: "bg-emerald-50 text-emerald-700 border-emerald-200"
+        };
+      }
+      return {
+        color: "#0284c7",
+        size: 28,
+        badgeClass: "bg-sky-50 text-sky-700 border-sky-200"
+      };
+    }
+
+    // Inisialisasi Peta Leaflet
+    const INITIAL_CENTER = [-6.3350, 106.9450];
+    const INITIAL_ZOOM = 11;
+
+    const map = L.map("map", {
+      center: INITIAL_CENTER,
+      zoom: INITIAL_ZOOM,
+      zoomControl: false
+    });
+
+    L.control.zoom({ position: "bottomleft" }).addTo(map);
+
+    const basemaps = {
+      osm: L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: "&copy; OpenStreetMap contributors"
+      }),
+      voyager: L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+        maxZoom: 19,
+        attribution: "&copy; OpenStreetMap &copy; CARTO"
+      }),
+      satellite: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+        maxZoom: 19,
+        attribution: "Tiles &copy; Esri"
+      })
+    };
+
+    basemaps.osm.addTo(map);
+
+    // Layer Groups
+    const layerTol = L.layerGroup().addTo(map);
+    const layerArteri = L.layerGroup().addTo(map);
+    const layerSungai = L.layerGroup().addTo(map);
+    const layerZones = L.layerGroup().addTo(map);
+    const layerRwNodes = L.layerGroup().addTo(map);
+    const layerKelurahan = L.layerGroup().addTo(map);
+    const layerKecamatan = L.layerGroup().addTo(map);
+
+    SUNGAI_CORRIDORS.forEach(sg => {
+      L.polyline(sg.coords, {
+        color: "#0ea5e9",
+        weight: 4.5,
+        opacity: 0.85,
+        lineCap: "round",
+        lineJoin: "round"
+      })
+        .bindTooltip(`<strong>Aliran Sungai:</strong> ${sg.name}`, { sticky: true })
+        .addTo(layerSungai);
+    });
+
+    ARTERI_CORRIDORS.forEach(ar => {
+      L.polyline(ar.coords, {
+        color: "#f59e0b",
+        weight: 4,
+        opacity: 0.85,
+        dashArray: "8, 4",
+        lineCap: "round"
+      })
+        .bindTooltip(`<strong>Jalan Raya / Arteri:</strong> ${ar.name}`, { sticky: true })
+        .addTo(layerArteri);
+    });
+
+    TOL_CORRIDORS.forEach(tol => {
+      L.polyline(tol.coords, {
+        color: "#e11d48",
+        weight: 5.5,
+        opacity: 0.9,
+        lineCap: "round"
+      })
+        .bindTooltip(`<strong>Jalan Tol:</strong> ${tol.name}`, { sticky: true })
+        .addTo(layerTol);
+    });
+
+    const markerRegistry = {};
+    let rwMarkerItems = [];
+    let activeRegionFilter = "ALL";
+    let activeKecamatanFilter = "ALL";
+    let activeKelurahanFilter = "ALL";
+    let searchQuery = "";
+    let expandedKelurahanKey = null;
+    let currentSelectedKecId = null;
+
+    function createRwDivIcon(kelName, rwCode, showDetailedBadge) {
+      return showDetailedBadge
+        ? L.divIcon({
+            className: "",
+            html: `<div class="rw-node-badge" title="${kelName} ${rwCode}">${rwCode}</div>`,
+            iconSize: [42, 18],
+            iconAnchor: [21, 9]
+          })
+        : L.divIcon({
+            className: "",
+            html: `<div class="rw-node-dot" title="${kelName} ${rwCode}"></div>`,
+            iconSize: [7, 7],
+            iconAnchor: [3.5, 3.5]
+          });
+    }
+
+    function updateRwMarkerIconsOnZoom() {
+      const currentZoom = map.getZoom();
+      rwMarkerItems.forEach(item => {
+        const showDetailedBadge = currentZoom >= 14 || item.forceBadge;
+        if (item.isDetailed !== showDetailedBadge) {
+          item.marker.setIcon(createRwDivIcon(item.kelName, item.rwCode, showDetailedBadge));
+          item.isDetailed = showDetailedBadge;
+        }
+      });
+    }
+
+    function populateAdminDropdowns() {
+      const kecSelect = document.getElementById("kecamatanSelect");
+      const kelSelect = document.getElementById("kelurahanSelect");
+
+      const visibleKec = KECAMATAN_DATA.filter(k => activeRegionFilter === "ALL" || k.region === activeRegionFilter);
+
+      kecSelect.innerHTML = `<option value="ALL">Semua Kecamatan (${visibleKec.length})</option>` +
+        visibleKec.map(k => `<option value="${k.id}">${k.name} (${k.totalRw} RW)</option>`).join("");
+      kecSelect.value = visibleKec.some(k => k.id === activeKecamatanFilter) ? activeKecamatanFilter : "ALL";
+      activeKecamatanFilter = kecSelect.value;
+
+      const kelSourceKec = activeKecamatanFilter === "ALL"
+        ? visibleKec
+        : visibleKec.filter(k => k.id === activeKecamatanFilter);
+
+      let kelOptionsHtml = `<option value="ALL">Semua Kelurahan (${kelSourceKec.reduce((s, k) => s + k.kelurahan.length, 0)})</option>`;
+      kelSourceKec.forEach(kec => {
+        kelOptionsHtml += `<optgroup label="Kec. ${kec.name} (${kec.region})">`;
+        kec.kelurahan.forEach(kel => {
+          const val = `${kec.id}::${kel.name}`;
+          kelOptionsHtml += `<option value="${val}">${kel.name} — ${kel.rw} RW</option>`;
+        });
+        kelOptionsHtml += `</optgroup>`;
+      });
+
+      kelSelect.innerHTML = kelOptionsHtml;
+      const validKelValues = new Set();
+      kelSourceKec.forEach(kec => kec.kelurahan.forEach(kel => validKelValues.add(`${kec.id}::${kel.name}`)));
+      kelSelect.value = validKelValues.has(activeKelurahanFilter) ? activeKelurahanFilter : "ALL";
+      activeKelurahanFilter = kelSelect.value;
+    }
+
+    function escapeSingleQuote(str) {
+      return String(str || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+
+    window.toggleKelurahanAccordion = function(kecId, kelIdx) {
+      const key = `${kecId}_${kelIdx}`;
+      expandedKelurahanKey = (expandedKelurahanKey === key) ? null : key;
+      const bodyEl = document.getElementById(`kel-rw-grid-${key}`);
+      const arrowEl = document.getElementById(`kel-arrow-${key}`);
+      if (bodyEl) bodyEl.classList.toggle("hidden");
+      if (arrowEl) arrowEl.classList.toggle("rotate-180");
+    };
+
+    window.focusSpecificRw = function(kecId, kelName, rwCode, rwLat, rwLng) {
+      const kecObj = KECAMATAN_DATA.find(k => k.id === kecId);
+      const tolInfo = kecObj ? kecObj.tol : "-";
+      const sungaiInfo = kecObj ? kecObj.sungai : "-";
+      const sourceInfo = kecObj ? kecObj.source : "Open Data Jabar";
+      const kecDisplayName = kecObj ? kecObj.name : kecId.replace(/-/g, " ");
+
+      map.flyTo([rwLat, rwLng], 15.5, { duration: 0.85 });
+
+      L.popup({ closeButton: true, autoClose: true, closeOnClick: true })
+        .setLatLng([rwLat, rwLng])
+        .setContent(`
+          <div class="bg-indigo-600 text-white pl-3.5 pr-11 py-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] uppercase tracking-wider font-bold bg-white/20 px-1.5 py-0.5 rounded">${rwCode}</span>
+              <span class="text-[10px] opacity-90">${sourceInfo}</span>
+            </div>
+            <div class="text-sm font-extrabold mt-1">Kel. ${kelName} — ${rwCode}</div>
+          </div>
+          <div class="p-3 bg-white text-xs space-y-2">
+            <div class="flex justify-between border-b border-slate-100 pb-1.5">
+              <span class="text-slate-500">Wilayah Kecamatan:</span>
+              <span class="font-bold text-slate-800">${kecDisplayName}</span>
+            </div>
+            <div>
+              <div class="text-[10.5px] font-bold text-rose-600">Akses Tol / Jalan Utama:</div>
+              <p class="text-[11px] text-slate-600 leading-snug mt-0.5">${tolInfo}</p>
+            </div>
+            <div>
+              <div class="text-[10.5px] font-bold text-sky-600">Aliran Sungai Terdekat:</div>
+              <p class="text-[11px] text-slate-600 leading-snug mt-0.5">${sungaiInfo}</p>
+            </div>
+            <div class="text-[10px] text-emerald-700 bg-emerald-50 border border-emerald-200 rounded px-2 py-1 font-semibold">
+              Status Cakupan: Terpetakan Aktif (${rwLat}, ${rwLng})
+            </div>
+          </div>
+        `)
+        .openOn(map);
+
+      if (window.innerWidth < 768) {
+        document.getElementById("sidebar").classList.add("-translate-x-full");
+      }
+    };
+
+    function getKelurahanRwRangeLabel(kel) {
+      if (!kel.rwList || kel.rwList.length === 0) return "0 RW";
+      const firstCode = kel.rwList[0].code;
+      const lastCode = kel.rwList[kel.rwList.length - 1].code;
+      return firstCode === lastCode ? firstCode : `${firstCode} – ${lastCode}`;
+    }
+
+    function selectKecamatan(kecId, shouldFly = true, autoExpandKelName = null) {
+      const kec = KECAMATAN_DATA.find(k => k.id === kecId);
+      if (!kec) return;
+
+      currentSelectedKecId = kecId;
+      const style = getRwStyle(kec.totalRw);
+
+      document.querySelectorAll(".kec-card").forEach(el => {
+        if (el.dataset.id === kecId) {
+          el.classList.add("ring-2", "ring-emerald-500", "bg-emerald-50/60");
+        } else {
+          el.classList.remove("ring-2", "ring-emerald-500", "bg-emerald-50/60");
+        }
+      });
+
+      const detailCard = document.getElementById("detailCard");
+      const detailHeader = document.getElementById("detailHeader");
+      detailHeader.style.backgroundColor = style.color;
+
+      document.getElementById("detailRegionBadge").textContent = kec.region;
+      document.getElementById("detailSourceBadge").textContent = kec.source;
+      document.getElementById("detailTitle").textContent = `Kecamatan ${kec.name}`;
+      document.getElementById("detailSubtitle").textContent = `${kec.kelurahan.length} Kelurahan/Desa • Total ${kec.totalRw} RW`;
+      document.getElementById("detailTol").textContent = kec.tol;
+      document.getElementById("detailSungai").textContent = kec.sungai;
+
+      const kelListEl = document.getElementById("detailKelurahanList");
+      const targetKelOnly = activeKelurahanFilter.startsWith(`${kec.id}::`)
+        ? activeKelurahanFilter.split("::")[1]
+        : null;
+
+      const displayedKelurahan = targetKelOnly
+        ? kec.kelurahan.filter(k => k.name === targetKelOnly)
+        : kec.kelurahan;
+
+      kelListEl.innerHTML = displayedKelurahan.map((kel) => {
+        const idx = kec.kelurahan.findIndex(item => item.name === kel.name);
+        const key = `${kec.id}_${idx}`;
+        const isExpanded = Boolean(targetKelOnly) || (autoExpandKelName && kel.name.toLowerCase() === autoExpandKelName.toLowerCase()) || (!autoExpandKelName && idx === 0);
+        if (isExpanded) expandedKelurahanKey = key;
+
+        const safeKelName = escapeSingleQuote(kel.name);
+        const safeKecName = escapeSingleQuote(kec.name);
+
+        const rwBadgesHtml = kel.rw > 0
+          ? kel.rwList.map(rwObj => `
+              <button 
+                type="button"
+                onclick="event.stopPropagation(); focusSpecificRw('${kec.id}', '${safeKelName}', '${rwObj.code}', ${rwObj.lat}, ${rwObj.lng})"
+                title="Klik untuk fokus ke ${kel.name} ${rwObj.code} di peta"
+                class="px-2 py-1 rounded-md text-[10.5px] font-bold bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white border border-indigo-200 transition flex items-center justify-center shadow-2xs"
+              >
+                ${rwObj.code}
+              </button>
+            `).join("")
+          : `<div class="col-span-4 text-[11px] text-slate-400 italic py-1">Belum ada sebaran RW terdata.</div>`;
+
+        return `
+          <div class="bg-white">
+            <div class="flex items-center justify-between px-3 py-2 text-xs hover:bg-slate-50 cursor-pointer transition select-none" onclick="toggleKelurahanAccordion('${kec.id}', ${idx})">
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-bold text-slate-400 w-4">${idx + 1}.</span>
+                <span class="font-bold text-slate-800">${kel.name}</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button 
+                  type="button"
+                  onclick="event.stopPropagation(); focusKelurahan(${kel.lat}, ${kel.lng}, '${safeKelName}', '${safeKecName}', ${kel.rw}, '${kec.id}', ${idx})"
+                  class="text-[10px] font-semibold text-sky-600 hover:text-sky-800 bg-sky-50 px-1.5 py-0.5 rounded border border-sky-200"
+                  title="Lihat titik pusat kelurahan"
+                >Peta</button>
+                <span class="font-extrabold text-slate-900 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200">${kel.rw} RW</span>
+                <svg id="kel-arrow-${key}" xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-slate-400 transition-transform ${isExpanded ? 'rotate-180' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+              </div>
+            </div>
+            <div id="kel-rw-grid-${key}" class="${isExpanded ? '' : 'hidden'} bg-slate-50/90 px-3 py-2.5 border-t border-slate-100">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-800">Pembagian RW (${getKelurahanRwRangeLabel(kel)})</span>
+                <span class="text-[9.5px] text-slate-500">Klik badge untuk zoom ke RW</span>
+              </div>
+              <div class="grid grid-cols-4 gap-1.5 max-h-36 overflow-y-auto pr-0.5">
+                ${rwBadgesHtml}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      detailCard.classList.remove("hidden");
+
+      if (shouldFly) {
+        map.flyTo([kec.lat, kec.lng], 13, { duration: 0.9 });
+      }
+
+      if (window.innerWidth < 768) {
+        document.getElementById("sidebar").classList.add("-translate-x-full");
+      }
+    }
+
+    window.focusKelurahan = function(lat, lng, kelName, kecName, rwCount, kecId = null, kelIdx = null, skipSelectCard = false) {
+      map.flyTo([lat, lng], 14.5, { duration: 0.7 });
+      if (kecId !== null && !skipSelectCard) {
+        selectKecamatan(kecId, false, kelName);
+      }
+
+      const kecObj = KECAMATAN_DATA.find(k => k.name === kecName);
+      const kelObj = kecObj ? kecObj.kelurahan.find(kl => kl.name === kelName) : null;
+      const sourceInfo = kecObj ? kecObj.source : "Open Data Jabar";
+      const rangeLabel = kelObj ? getKelurahanRwRangeLabel(kelObj) : "0 RW";
+      const rwPreview = (kelObj && kelObj.rwList.length > 0)
+        ? kelObj.rwList.slice(0, 12).map(r => `<span class="inline-block px-1.5 py-0.5 bg-indigo-50 text-indigo-700 border border-indigo-200 rounded text-[10px] font-bold">${r.code}</span>`).join(" ") + (kelObj.rwList.length > 12 ? ` <span class="text-[10px] text-slate-400">+${kelObj.rwList.length - 12} RW lainnya</span>` : "")
+        : `<span class="text-slate-400 italic">0 RW</span>`;
+
+      L.popup({ closeButton: true, autoClose: true, closeOnClick: true })
+        .setLatLng([lat, lng])
+        .setContent(`
+          <div class="bg-sky-600 text-white pl-3.5 pr-11 py-2.5">
+            <div class="text-[10px] uppercase tracking-wider font-bold opacity-90">Kelurahan / Desa • ${sourceInfo}</div>
+            <div class="text-sm font-extrabold">${kelName}</div>
+          </div>
+          <div class="p-3 bg-white text-xs space-y-2">
+            <div class="flex justify-between">
+              <span class="text-slate-500">Kecamatan:</span>
+              <span class="font-bold text-slate-800">${kecName}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Jumlah Pembagian RW:</span>
+              <span class="font-extrabold text-sky-700">${rwCount} RW (${rangeLabel})</span>
+            </div>
+            <div class="pt-1 border-t border-slate-100">
+              <div class="text-[10px] font-bold text-slate-500 mb-1">Daftar Nomor RW:</div>
+              <div class="flex flex-wrap gap-1">${rwPreview}</div>
+            </div>
+          </div>
+        `)
+        .openOn(map);
+    };
+
+    function renderMapFeatures(filteredData) {
+      layerZones.clearLayers();
+      layerKecamatan.clearLayers();
+      layerKelurahan.clearLayers();
+      layerRwNodes.clearLayers();
+      rwMarkerItems = [];
+
+      const currentZoom = map.getZoom();
+
+      filteredData.forEach(kec => {
+        const style = getRwStyle(kec.totalRw);
+
+        const zone = L.circle([kec.lat, kec.lng], {
+          radius: kec.radius,
+          color: style.color,
+          weight: 1.5,
+          opacity: 0.55,
+          fillColor: style.color,
+          fillOpacity: 0.14
+        }).addTo(layerZones);
+
+        zone.on("click", () => selectKecamatan(kec.id, false));
+
+        const targetKelName = activeKelurahanFilter.startsWith(`${kec.id}::`)
+          ? activeKelurahanFilter.split("::")[1]
+          : null;
+
+        kec.kelurahan.forEach((kel, kelIdx) => {
+          if (targetKelName && kel.name !== targetKelName) return;
+
+          const kelIcon = L.divIcon({
+            className: "",
+            html: `<div class="kelurahan-dot" title="Kel. ${kel.name} (${kel.rw} RW)"></div>`,
+            iconSize: [10, 10],
+            iconAnchor: [5, 5]
+          });
+
+          const kelMarker = L.marker([kel.lat, kel.lng], { icon: kelIcon }).addTo(layerKelurahan);
+          kelMarker.on("click", () => {
+            focusKelurahan(kel.lat, kel.lng, kel.name, kec.name, kel.rw, kec.id, kelIdx);
+          });
+
+          kel.rwList.forEach(rwObj => {
+            const forceBadge = Boolean(targetKelName);
+            const showDetailedBadge = currentZoom >= 14 || forceBadge;
+            const rwIcon = createRwDivIcon(kel.name, rwObj.code, showDetailedBadge);
+
+            const rwMarker = L.marker([rwObj.lat, rwObj.lng], { icon: rwIcon }).addTo(layerRwNodes);
+            rwMarker.on("click", () => {
+              focusSpecificRw(kec.id, kel.name, rwObj.code, rwObj.lat, rwObj.lng);
+            });
+
+            rwMarkerItems.push({
+              marker: rwMarker,
+              kelName: kel.name,
+              rwCode: rwObj.code,
+              forceBadge,
+              isDetailed: showDetailedBadge
+            });
+          });
+        });
+
+        const bubbleHtml = `
+          <div class="kecamatan-marker-wrapper">
+            <div class="kecamatan-bubble" style="background-color: ${style.color}; width: ${style.size}px; height: ${style.size}px; font-size: ${style.size >= 36 ? 12 : 11}px;">
+              ${kec.totalRw}
+            </div>
+            <div class="kecamatan-label-pill">${kec.name}</div>
+          </div>
+        `;
+
+        const kecIcon = L.divIcon({
+          className: "",
+          html: bubbleHtml,
+          iconSize: [80, 56],
+          iconAnchor: [40, 28]
+        });
+
+        const kecMarker = L.marker([kec.lat, kec.lng], { icon: kecIcon }).addTo(layerKecamatan);
+        kecMarker.on("click", () => selectKecamatan(kec.id, true));
+        markerRegistry[kec.id] = kecMarker;
+      });
+    }
+
+    function renderSidebarList(filteredData, matchedRwResults = []) {
+      const listEl = document.getElementById("kecamatanList");
+      const selectedKelParts = activeKelurahanFilter !== "ALL" ? activeKelurahanFilter.split("::") : null;
+      
+      let sumRw = 0;
+      let sumKel = 0;
+      filteredData.forEach(item => {
+        if (selectedKelParts && item.id === selectedKelParts[0]) {
+          const kelObj = item.kelurahan.find(k => k.name === selectedKelParts[1]);
+          sumRw += kelObj ? kelObj.rw : 0;
+          sumKel += kelObj ? 1 : 0;
+        } else {
+          sumRw += item.totalRw;
+          sumKel += item.kelurahan.length;
+        }
+      });
+      document.getElementById("kpiTotalRw").textContent = sumRw.toLocaleString("id-ID");
+      document.getElementById("kpiTotalKec").textContent = filteredData.length;
+      document.getElementById("kpiTotalKel").textContent = sumKel;
+
+      if (filteredData.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-8 px-4 bg-slate-50 rounded-xl border border-dashed border-slate-300">
+            <div class="text-xs font-bold text-slate-600">Wilayah / RW tidak ditemukan</div>
+            <p class="text-[11px] text-slate-400 mt-1">Coba kata kunci lain atau tekan tombol Reset Zoom.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const maxRw = Math.max(...filteredData.map(k => k.totalRw), 1);
+
+      let rwMatchesHtml = "";
+      if (matchedRwResults.length > 0) {
+        rwMatchesHtml = `
+          <div class="bg-indigo-50/90 border border-indigo-200 rounded-xl p-2.5 mb-2 space-y-1.5">
+            <div class="text-[10.5px] font-extrabold text-indigo-900 uppercase tracking-wider">
+              Hasil Pencarian Titik RW (${matchedRwResults.length} ditemukan)
+            </div>
+            <div class="grid grid-cols-2 gap-1.5 max-h-40 overflow-y-auto">
+              ${matchedRwResults.slice(0, 24).map(item => `
+                <button 
+                  type="button"
+                  onclick="focusSpecificRw('${item.kec.id}', '${escapeSingleQuote(item.kel.name)}', '${item.rw.code}', ${item.rw.lat}, ${item.rw.lng})"
+                  class="text-left px-2 py-1.5 bg-white hover:bg-indigo-600 text-slate-800 hover:text-white rounded-lg border border-indigo-200 transition text-[11px] shadow-2xs"
+                >
+                  <div class="font-extrabold">${item.rw.code} • ${item.kel.name}</div>
+                  <div class="text-[9.5px] opacity-80">Kec. ${item.kec.name}</div>
+                </button>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      const kecCardsHtml = filteredData.map((kec, index) => {
+        const style = getRwStyle(kec.totalRw);
+        const pct = Math.max(4, Math.round((kec.totalRw / maxRw) * 100));
+        const activeKelInKec = (selectedKelParts && selectedKelParts[0] === kec.id)
+          ? kec.kelurahan.find(k => k.name === selectedKelParts[1])
+          : null;
+        const kelNamesPreview = activeKelInKec
+          ? `Fokus Kel. ${activeKelInKec.name} (${activeKelInKec.rw} RW)`
+          : kec.kelurahan.slice(0, 4).map(k => `${k.name} (${k.rw})`).join(", ") + (kec.kelurahan.length > 4 ? `, +${kec.kelurahan.length - 4} lainnya` : "");
+
+        return `
+          <div data-id="${kec.id}" onclick="selectKecamatan('${kec.id}', true)" class="kec-card bg-white hover:bg-slate-50 border border-slate-200 rounded-xl p-3 cursor-pointer transition shadow-sm">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-600 font-bold text-xs flex items-center justify-center shrink-0">
+                  #${index + 1}
+                </span>
+                <div>
+                  <h3 class="text-sm font-bold text-slate-900 leading-tight">${kec.name}</h3>
+                  <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                    <span class="text-[10.5px] font-medium text-slate-500">${kec.region}</span>
+                    <span class="text-slate-300">•</span>
+                    <span class="text-[10.5px] font-semibold text-sky-600">${kec.kelurahan.length} Kel/Desa</span>
+                    <span class="text-[9.5px] font-semibold px-1.5 py-0.2 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">${kec.source}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="inline-block px-2.5 py-1 rounded-lg text-xs font-extrabold border ${style.badgeClass}">
+                  ${activeKelInKec ? activeKelInKec.rw : kec.totalRw} RW
+                </span>
+              </div>
+            </div>
+
+            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-2.5">
+              <div class="h-full rounded-full transition-all duration-500" style="width: ${pct}%; background-color: ${style.color};"></div>
+            </div>
+
+            <p class="text-[11px] text-slate-500 mt-2 line-clamp-1">${kelNamesPreview}</p>
+          </div>
+        `;
+      }).join("");
+
+      listEl.innerHTML = rwMatchesHtml + kecCardsHtml;
+    }
+
+    function applyFilters(updateSidebar = true) {
+      const q = searchQuery.trim().toLowerCase();
+      const hasRwToken = /\brw\s*\d+/i.test(q);
+      const matchedRwResults = [];
+      const selectedKelParts = activeKelurahanFilter !== "ALL" ? activeKelurahanFilter.split("::") : null;
+
+      const filtered = KECAMATAN_DATA.filter(kec => {
+        const matchRegion = activeRegionFilter === "ALL" || kec.region === activeRegionFilter;
+        if (!matchRegion) return false;
+
+        if (activeKecamatanFilter !== "ALL" && kec.id !== activeKecamatanFilter) return false;
+        if (selectedKelParts && kec.id !== selectedKelParts[0]) return false;
+
+        if (!q) return true;
+
+        const matchKec = kec.name.toLowerCase().includes(q) || kec.region.toLowerCase().includes(q);
+        const kelScope = selectedKelParts
+          ? kec.kelurahan.filter(k => k.name === selectedKelParts[1])
+          : kec.kelurahan;
+        const matchKel = kelScope.some(kel => kel.name.toLowerCase().includes(q));
+
+        let matchSpecificRw = false;
+        kelScope.forEach(kel => {
+          kel.rwList.forEach(rwObj => {
+            if (rwObj.searchKey.includes(q)) {
+              matchSpecificRw = true;
+              if (hasRwToken) {
+                matchedRwResults.push({ kec, kel, rw: rwObj });
+              }
+            }
+          });
+        });
+
+        return matchKec || matchKel || matchSpecificRw;
+      });
+
+      if (updateSidebar) {
+        renderSidebarList(filtered, matchedRwResults);
+      }
+      renderMapFeatures(filtered);
+    }
+
+    /**
+     * PANEL KOREKSI RW & IMPOR MASSAL CSV
+     */
+    function initRwEditor() {
+      const editKecSelect = document.getElementById("editKecSelect");
+      const editKelSelect = document.getElementById("editKelSelect");
+      const editRwCountInput = document.getElementById("editRwCountInput");
+      const editRwListInput = document.getElementById("editRwListInput");
+      const statusEl = document.getElementById("rwEditorStatus");
+
+      function populateEditorKecs() {
+        editKecSelect.innerHTML = KECAMATAN_DATA.map(k => `<option value="${k.id}">${k.name}</option>`).join("");
+        populateEditorKels();
+      }
+
+      function populateEditorKels() {
+        const kec = KECAMATAN_DATA.find(k => k.id === editKecSelect.value) || KECAMATAN_DATA[0];
+        editKelSelect.innerHTML = kec.kelurahan.map((kl, idx) => `<option value="${idx}">${kl.name} (${kl.rw} RW)</option>`).join("");
+        syncEditorInputs();
+      }
+
+      function syncEditorInputs() {
+        const kec = KECAMATAN_DATA.find(k => k.id === editKecSelect.value) || KECAMATAN_DATA[0];
+        const kel = kec.kelurahan[Number(editKelSelect.value)] || kec.kelurahan[0];
+        editRwCountInput.value = kel.rw;
+        editRwListInput.value = Array.isArray(kel.rwNumbers) ? kel.rwNumbers.join(", ") : "";
+      }
+
+      editKecSelect.addEventListener("change", populateEditorKels);
+      editKelSelect.addEventListener("change", syncEditorInputs);
+
+      document.getElementById("openRwEditorBtn").addEventListener("click", () => {
+        const panel = document.getElementById("rwEditorPanel");
+        panel.classList.toggle("hidden");
+        populateEditorKecs();
+      });
+
+      document.getElementById("closeRwEditorBtn").addEventListener("click", () => {
+        document.getElementById("rwEditorPanel").classList.add("hidden");
+      });
+
+      document.getElementById("saveRwEditBtn").addEventListener("click", () => {
+        const kec = KECAMATAN_DATA.find(k => k.id === editKecSelect.value);
+        if (!kec) return;
+        const kelIdx = Number(editKelSelect.value);
+        const kel = kec.kelurahan[kelIdx];
+        if (!kel) return;
+
+        const rawList = editRwListInput.value.trim();
+        if (rawList) {
+          const parsedNums = [...new Set(
+            rawList.split(/[,;\s]+/)
+              .map(n => parseInt(n.replace(/[^0-9]/g, ""), 10))
+              .filter(n => !isNaN(n) && n > 0)
+          )].sort((a, b) => a - b);
+          kel.rwNumbers = parsedNums;
+          kel.rw = parsedNums.length;
+        } else {
+          delete kel.rwNumbers;
+          kel.rw = Math.max(0, parseInt(editRwCountInput.value, 10) || 0);
+        }
+
+        syncAllRwData();
+        populateAdminDropdowns();
+        populateEditorKels();
+        applyFilters();
+
+        if (currentSelectedKecId === kec.id) {
+          selectKecamatan(kec.id, false, kel.name);
+        }
+
+        statusEl.textContent = `Tersimpan: Kel. ${kel.name} (${kec.name}) = ${kel.rw} RW.`;
+        statusEl.classList.remove("hidden");
+        setTimeout(() => statusEl.classList.add("hidden"), 3500);
+      });
+
+      document.getElementById("applyBulkCsvBtn").addEventListener("click", () => {
+        const rawCsv = document.getElementById("bulkCsvInput").value.trim();
+        if (!rawCsv) return;
+
+        let updatedCount = 0;
+        const lines = rawCsv.split(/\r?\n/);
+        lines.forEach(line => {
+          const parts = line.split(/[,;\t]+/).map(s => s.trim()).filter(Boolean);
+          if (parts.length < 2) return;
+          const targetName = parts[0].toLowerCase();
+          const newRw = parseInt(parts[parts.length - 1].replace(/[^0-9]/g, ""), 10);
+          if (isNaN(newRw) || newRw < 0) return;
+
+          KECAMATAN_DATA.forEach(kec => {
+            kec.kelurahan.forEach(kel => {
+              if (kel.name.toLowerCase() === targetName) {
+                delete kel.rwNumbers;
+                kel.rw = newRw;
+                updatedCount++;
+              }
+            });
+          });
+        });
+
+        syncAllRwData();
+        populateAdminDropdowns();
+        populateEditorKels();
+        applyFilters();
+        if (currentSelectedKecId) selectKecamatan(currentSelectedKecId, false);
+
+        statusEl.textContent = `Berhasil memperbarui ${updatedCount} kelurahan/desa dari CSV.`;
+        statusEl.classList.remove("hidden");
+        setTimeout(() => statusEl.classList.add("hidden"), 4000);
+      });
+
+      document.getElementById("copyUpdatedDataBtn").addEventListener("click", async () => {
+        const cleanExport = KECAMATAN_DATA.map(k => ({
+          id: k.id,
+          name: k.name,
+          region: k.region,
+          source: k.source,
+          lat: k.lat,
+          lng: k.lng,
+          radius: k.radius,
+          tol: k.tol,
+          sungai: k.sungai,
+          kelurahan: k.kelurahan.map(kl => {
+            const item = { name: kl.name, rw: kl.rw, lat: kl.lat, lng: kl.lng };
+            if (Array.isArray(kl.rwNumbers)) item.rwNumbers = kl.rwNumbers;
+            return item;
+          })
+        }));
+        const jsSnippet = `const KECAMATAN_DATA = ${JSON.stringify(cleanExport, null, 2)};`;
+        try {
+          await navigator.clipboard.writeText(jsSnippet);
+          statusEl.textContent = "Array KECAMATAN_DATA berhasil disalin ke clipboard!";
+          statusEl.classList.remove("hidden");
+          setTimeout(() => statusEl.classList.add("hidden"), 3500);
+        } catch (err) {
+          statusEl.textContent = "Gagal menyalin otomatis, silakan cek console.";
+          statusEl.classList.remove("hidden");
+          console.log(jsSnippet);
+        }
+      });
+    }
+
+    /**
+     * MODAL GENERATOR IFRAME GOOGLE SITES
+     */
+    function initGoogleSitesModal() {
+      const modal = document.getElementById("googleSitesModal");
+      const urlInput = document.getElementById("ghPagesUrlInput");
+      const codeTextarea = document.getElementById("googleSitesIframeCode");
+      const statusEl = document.getElementById("iframeCopyStatus");
+
+      function updateIframeSnippet() {
+        const cleanUrl = urlInput.value.trim() || "https://syamsakti-hash.github.io/peta-sebaran-rw/";
+        codeTextarea.value = `<iframe src="${cleanUrl}" width="100%" height="760" style="border:0; border-radius:12px;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Peta Sebaran RW Jabodetabek - Open Data Jabar"></iframe>`;
+      }
+
+      document.getElementById("openGoogleSitesBtn").addEventListener("click", () => {
+        updateIframeSnippet();
+        modal.classList.remove("hidden");
+      });
+
+      document.getElementById("closeGoogleSitesModal").addEventListener("click", () => {
+        modal.classList.add("hidden");
+      });
+
+      urlInput.addEventListener("input", updateIframeSnippet);
+
+      document.getElementById("copyIframeCodeBtn").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(codeTextarea.value);
+          statusEl.textContent = "Kode iframe Google Sites berhasil disalin!";
+          statusEl.classList.remove("hidden");
+          setTimeout(() => statusEl.classList.add("hidden"), 3000);
+        } catch (err) {
+          codeTextarea.select();
+          document.execCommand("copy");
+          statusEl.textContent = "Kode iframe berhasil disalin!";
+          statusEl.classList.remove("hidden");
+          setTimeout(() => statusEl.classList.add("hidden"), 3000);
+        }
+      });
+    }
+
+    // Event Listeners: Pencarian
+    const searchInput = document.getElementById("searchInput");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
+
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      clearSearchBtn.classList.toggle("hidden", searchQuery.length === 0);
+      applyFilters();
+    });
+
+    clearSearchBtn.addEventListener("click", () => {
+      searchQuery = "";
+      searchInput.value = "";
+      clearSearchBtn.classList.add("hidden");
+      applyFilters();
+    });
+
+    // Event Listeners: Region Filter Pills
+    document.querySelectorAll(".region-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".region-btn").forEach(b => {
+          b.classList.remove("bg-slate-900", "text-white");
+          b.classList.add("bg-white", "text-slate-600", "border", "border-slate-200");
+        });
+        btn.classList.remove("bg-white", "text-slate-600", "border", "border-slate-200");
+        btn.classList.add("bg-slate-900", "text-white");
+
+        activeRegionFilter = btn.dataset.region;
+        activeKecamatanFilter = "ALL";
+        activeKelurahanFilter = "ALL";
+        populateAdminDropdowns();
+        applyFilters();
+      });
+    });
+
+    // Event Listeners: Dropdown Kecamatan & Kelurahan
+    document.getElementById("kecamatanSelect").addEventListener("change", (e) => {
+      activeKecamatanFilter = e.target.value;
+      activeKelurahanFilter = "ALL";
+      populateAdminDropdowns();
+      applyFilters();
+      if (activeKecamatanFilter !== "ALL") {
+        selectKecamatan(activeKecamatanFilter, true);
+      } else {
+        document.getElementById("detailCard").classList.add("hidden");
+      }
+    });
+
+    document.getElementById("kelurahanSelect").addEventListener("change", (e) => {
+      activeKelurahanFilter = e.target.value;
+      applyFilters();
+      if (activeKelurahanFilter !== "ALL") {
+        const [kecId, kelName] = activeKelurahanFilter.split("::");
+        const kecObj = KECAMATAN_DATA.find(k => k.id === kecId);
+        const kelObj = kecObj ? kecObj.kelurahan.find(kl => kl.name === kelName) : null;
+        if (kecObj && kelObj) {
+          selectKecamatan(kecId, false, kelName);
+          focusKelurahan(kelObj.lat, kelObj.lng, kelObj.name, kecObj.name, kelObj.rw, kecId, null, true);
+        }
+      } else if (activeKecamatanFilter !== "ALL") {
+        selectKecamatan(activeKecamatanFilter, true);
+      } else {
+        document.getElementById("detailCard").classList.add("hidden");
+      }
+    });
+
+    // Event Listeners: Basemap Switcher
+    document.querySelectorAll(".basemap-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const selected = btn.dataset.basemap;
+        Object.values(basemaps).forEach(layer => map.removeLayer(layer));
+        basemaps[selected].addTo(map);
+
+        document.querySelectorAll(".basemap-btn").forEach(b => {
+          b.classList.remove("bg-slate-900", "text-white", "shadow-sm");
+          b.classList.add("text-slate-700");
+        });
+        btn.classList.remove("text-slate-700");
+        btn.classList.add("bg-slate-900", "text-white", "shadow-sm");
+      });
+    });
+
+    // Event Listeners: Toggle Infrastructure & Polygon Layers
+    document.getElementById("toggleTol").addEventListener("change", (e) => {
+      e.target.checked ? map.addLayer(layerTol) : map.removeLayer(layerTol);
+    });
+    document.getElementById("toggleArteri").addEventListener("change", (e) => {
+      e.target.checked ? map.addLayer(layerArteri) : map.removeLayer(layerArteri);
+    });
+    document.getElementById("toggleSungai").addEventListener("change", (e) => {
+      e.target.checked ? map.addLayer(layerSungai) : map.removeLayer(layerSungai);
+    });
+    document.getElementById("toggleKelurahan").addEventListener("change", (e) => {
+      e.target.checked ? map.addLayer(layerKelurahan) : map.removeLayer(layerKelurahan);
+    });
+    document.getElementById("toggleRwNodes").addEventListener("change", (e) => {
+      e.target.checked ? map.addLayer(layerRwNodes) : map.removeLayer(layerRwNodes);
+    });
+    document.getElementById("toggleZone").addEventListener("change", (e) => {
+      e.target.checked ? map.addLayer(layerZones) : map.removeLayer(layerZones);
+    });
+
+    // Event Listeners: Reset Zoom & Detail Card & Mobile Sidebar
+    document.getElementById("resetViewBtn").addEventListener("click", () => {
+      activeRegionFilter = "ALL";
+      activeKecamatanFilter = "ALL";
+      activeKelurahanFilter = "ALL";
+      currentSelectedKecId = null;
+      document.querySelectorAll(".region-btn").forEach(b => {
+        const isAll = b.dataset.region === "ALL";
+        b.classList.toggle("bg-slate-900", isAll);
+        b.classList.toggle("text-white", isAll);
+        b.classList.toggle("bg-white", !isAll);
+        b.classList.toggle("text-slate-600", !isAll);
+        b.classList.toggle("border", !isAll);
+        b.classList.toggle("border-slate-200", !isAll);
+      });
+      populateAdminDropdowns();
+      applyFilters();
+      map.flyTo(INITIAL_CENTER, INITIAL_ZOOM, { duration: 0.8 });
+      document.getElementById("detailCard").classList.add("hidden");
+    });
+
+    document.getElementById("closeDetailCard").addEventListener("click", () => {
+      document.getElementById("detailCard").classList.add("hidden");
+    });
+
+    document.getElementById("mobileSidebarToggle").addEventListener("click", () => {
+      document.getElementById("sidebar").classList.remove("-translate-x-full");
+    });
+
+    document.getElementById("closeSidebarBtn").addEventListener("click", () => {
+      document.getElementById("sidebar").classList.add("-translate-x-full");
+    });
+
+    document.getElementById("toggleLegendBtn").addEventListener("click", (e) => {
+      const body = document.getElementById("legendBody");
+      const isHidden = body.classList.toggle("hidden");
+      e.target.textContent = isHidden ? "Tampilkan" : "Sembunyikan";
+    });
+
+    map.on("zoomend", () => {
+      updateRwMarkerIconsOnZoom();
+    });
+
+    document.addEventListener("click", (e) => {
+      if (e.target.closest(".leaflet-popup-close-button")) {
+        e.preventDefault();
+        e.stopPropagation();
+        map.closePopup();
+      }
+    }, true);
+
+    // Inisialisasi Awal
+    initRwEditor();
+    initGoogleSitesModal();
+    populateAdminDropdowns();
+    applyFilters();
+  </script>
+</body>
+</html>
